@@ -124,7 +124,11 @@ def fetch_cnbc():
     if isinstance(rows, dict):
         rows = [rows]
     if DEBUG and rows:
-        print("CNBC sample:", json.dumps(rows[0])[:600])
+        for row in rows:
+            print("CNBC row:", json.dumps({k: row.get(k) for k in (
+                "symbol", "last", "change", "change_pct", "previous_day_closing", "open", "last_time",
+                "last_timedate", "curmktstatus", "settlePrice", "settleDate", "expiration_date", "realTime", "ExtendedMktQuote")}))
+            print("  other keys:", sorted(row))
     by = {str(r.get("symbol")): r for r in rows}
     out = {}
     for code, csym, _, kind in SYMBOLS:
