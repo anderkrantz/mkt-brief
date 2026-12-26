@@ -1,0 +1,104 @@
+{
+ "updated": "2026-12-26 14:15",
+ "source": "CNBC, delayed",
+ "quotes": [
+  {
+   "symbol": "SPX",
+   "last": "7,430.93",
+   "change": "+0.71%",
+   "asof": "2026-12-24 00:00",
+   "url": "https://www.cnbc.com/quotes/.SPX"
+  },
+  {
+   "symbol": "INDU",
+   "last": "50,539.15",
+   "change": "+0.86%",
+   "asof": "2026-12-24 00:00",
+   "url": "https://www.cnbc.com/quotes/.DJI"
+  },
+  {
+   "symbol": "CCMP",
+   "last": "25,187.15",
+   "change": "+0.63%",
+   "asof": "2026-12-24 00:00",
+   "url": "https://www.cnbc.com/quotes/.IXIC"
+  },
+  {
+   "symbol": "RTY",
+   "last": "2,701.40",
+   "change": "0.00%",
+   "asof": "2026-12-24 00:00",
+   "url": "https://www.cnbc.com/quotes/.RUT"
+  },
+  {
+   "symbol": "VIX",
+   "last": "14.82",
+   "change": "0.00%",
+   "asof": "2026-12-24 00:00",
+   "url": "https://www.cnbc.com/quotes/.VIX"
+  },
+  {
+   "symbol": "UST10Y",
+   "last": "5.03%",
+   "change": "0bp",
+   "asof": "2026-12-24 14:30",
+   "url": "https://www.cnbc.com/quotes/US10Y"
+  },
+  {
+   "symbol": "UST2Y",
+   "last": "4.86%",
+   "change": "−1bp",
+   "asof": "2026-12-24 14:29",
+   "url": "https://www.cnbc.com/quotes/US2Y"
+  },
+  {
+   "symbol": "UST30Y",
+   "last": "5.43%",
+   "change": "+0.5bp",
+   "asof": "2026-12-24 14:30",
+   "url": "https://www.cnbc.com/quotes/US30Y"
+  },
+  {
+   "symbol": "BRENT",
+   "last": "$90.80",
+   "change": "0.00%",
+   "asof": "2026-12-25 00:00",
+   "url": "https://www.cnbc.com/quotes/%40LCO.1"
+  },
+  {
+   "symbol": "WTI",
+   "last": "$80.63",
+   "change": "−0.81%",
+   "asof": "2026-12-25 00:00",
+   "url": "https://www.cnbc.com/quotes/%40CL.1"
+  },
+  {
+   "symbol": "NVDA",
+   "last": "$141.83",
+   "change": "+0.72%",
+   "asof": "2026-12-24 00:00",
+   "url": "https://www.cnbc.com/quotes/NVDA"
+  },
+  {
+   "symbol": "MU",
+   "last": "$760.19",
+   "change": "−1.41%",
+   "asof": "2026-12-24 00:00",
+   "url": "https://www.cnbc.com/quotes/MU"
+  },
+  {
+   "symbol": "AMD",
+   "last": "$481.10",
+   "change": "−1.34%",
+   "asof": "2026-12-24 00:00",
+   "url": "https://www.cnbc.com/quotes/AMD"
+  },
+  {
+   "symbol": "SMH",
+   "last": "$448.65",
+   "change": "−0.67%",
+   "asof": "2026-12-24 00:00",
+   "url": "https://www.cnbc.com/quotes/SMH"
+  }
+ ]
+}
