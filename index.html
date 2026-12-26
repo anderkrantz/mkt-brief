@@ -51,9 +51,9 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px s
 @keyframes tape{to{transform:translateX(-50%)}}
 .tape-track a{color:inherit;text-decoration:none}.tape-track a:hover{text-decoration:underline}
 .tape-track small{font-size:10px;color:var(--mute);margin-left:5px}
-.stream{display:none;height:46px;overflow:hidden;border-bottom:1px solid var(--line);background:#0f0f0f}
+.stream{position:absolute;left:0;width:100%;opacity:0;pointer-events:none;height:46px;overflow:hidden;border-bottom:1px solid var(--line);background:#0f0f0f}
 .stream iframe{display:block;width:100%;height:46px;border:0}
-.streaming .stream{display:block}.streaming .tape,.streaming .feedonly,.tapebar .streamonly{display:none}.streaming .tapebar .streamonly{display:inline}
+.stream:empty{display:none}.streaming .stream{position:static;opacity:1;pointer-events:auto}.streaming .tape,.streaming .feedonly,.tapebar .streamonly{display:none}.streaming .tapebar .streamonly{display:inline}
 .tapebar .streamonly{flex:1}.tapebar .seg{display:flex;flex:none}.tapebar .seg button+button{border-left:0}
 .tapebar .seg button[aria-pressed=true]{background:var(--amb);color:#000}
 .tapebar{display:flex;align-items:center;gap:6px;padding:3px 12px;border-bottom:1px solid var(--line);font:11px var(--mono);color:var(--dim)}
@@ -183,7 +183,7 @@ footer a{color:var(--dim)}
   </div>
   <div class="tape" aria-label="Market ticker"><div class="tape-track" id="tape"></div></div>
   <div class="stream" id="stream"></div>
-  <div class="tapebar"><span class="live feedonly" id="tapelive">STATIC</span><span class="feedonly" id="tapemsg" role="status"></span><span class="streamonly">Streaming by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> · indices, oil and dollar are CFDs, not official levels · stocks 15 min delayed · yields daily</span><span class="seg" role="group" aria-label="Ticker source"><button id="srcstream" aria-pressed="false" title="Continuously updating TradingView quotes">STREAM</button><button id="srcfeed" aria-pressed="true" title="Official index levels, VIX and Treasury yields from CNBC, updated about every 15 minutes">OFFICIAL</button></span><button class="feedonly" id="taperef" title="Check for newer delayed quotes">RELOAD QUOTES</button></div>
+  <div class="tapebar"><span class="live feedonly" id="tapelive">STATIC</span><span class="feedonly" id="tapemsg" role="status"></span><span class="feedonly am" id="streamnote" role="status"></span><span class="streamonly">Streaming by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> · indices, oil and dollar are CFDs, not official levels · stocks 15 min delayed · yields daily</span><span class="seg" role="group" aria-label="Ticker source"><button id="srcstream" aria-pressed="false" title="Continuously updating TradingView quotes">STREAM</button><button id="srcfeed" aria-pressed="true" title="Official index levels, VIX and Treasury yields from CNBC, updated about every 15 minutes">OFFICIAL</button></span><button class="feedonly" id="taperef" title="Check for newer delayed quotes">RELOAD QUOTES</button></div>
   <nav role="tablist" id="nav"></nav>
 </header>
 
@@ -463,18 +463,22 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadQuotes
    To change the list, edit [TradingView symbol, label]. TradingView does not serve SP:SPX, TVC:VIX or TVC:US10Y to
    outside sites, so index CFDs and FRED daily yields stand in; the OFFICIAL ticker above carries the real levels. */
 const streamSymbols=[['FOREXCOM:SPXUSD','S&P 500 CFD'],['FOREXCOM:NSXUSD','Nasdaq 100 CFD'],['FOREXCOM:DJI','Dow CFD'],['FOREXCOM:US2000','Russell 2000 CFD'],['NASDAQ:NVDA','NVDA'],['NASDAQ:MU','MU'],['NASDAQ:AMD','AMD'],['NASDAQ:SMH','SMH'],['TVC:UKOIL','Brent CFD'],['TVC:USOIL','WTI CFD'],['OANDA:XAUUSD','Gold'],['CAPITALCOM:DXY','Dollar index CFD'],['BITSTAMP:BTCUSD','Bitcoin'],['FRED:DGS2','2Y yield, daily'],['FRED:DGS10','10Y yield, daily'],['FRED:DGS30','30Y yield, daily']];
-let streamTimer=0;
-const setSource=(src,save)=>{const on=src==='stream',box=$('stream');clearTimeout(streamTimer);
-  document.querySelector('header').classList.toggle('streaming',on);
-  $('srcstream').setAttribute('aria-pressed',on);$('srcfeed').setAttribute('aria-pressed',!on);
-  if(save)try{localStorage.setItem('ticker-source',src)}catch{}
-  if(!on){box.replaceChildren();return}
-  if(box.firstChild)return;
-  const f=document.createElement('iframe');f.title='Streaming market ticker by TradingView';
-  f.src='https://s.tradingview.com/embed-widget/ticker-tape/?locale=en#'+encodeURIComponent(JSON.stringify({symbols:streamSymbols.map(([proName,title])=>({proName,title})),showSymbolLogo:false,isTransparent:false,displayMode:'regular',colorTheme:'dark',width:'100%',height:46}));
-  /* If TradingView never answers, go back to the official ticker. */
-  f.addEventListener('load',()=>clearTimeout(streamTimer));streamTimer=setTimeout(()=>setSource('feed'),12000);
-  box.append(f)};
+/* The iframe's load event also fires for TradingView's error page, so the stream is shown only after the widget posts
+   its first message. Until then, or if it never does, the official ticker stays up and the stream is retried. */
+let streamTimer=0,streamFrame=null,streamTries=0,wantStream=false;
+const streamUrl='https://s.tradingview.com/embed-widget/ticker-tape/?locale=en#'+encodeURIComponent(JSON.stringify({symbols:streamSymbols.map(([proName,title])=>({proName,title})),showSymbolLogo:false,isTransparent:false,displayMode:'regular',colorTheme:'dark',width:'100%',height:46}));
+const showStream=(on,note='')=>{document.querySelector('header').classList.toggle('streaming',on);$('srcstream').setAttribute('aria-pressed',on);$('srcfeed').setAttribute('aria-pressed',!on);$('streamnote').textContent=note};
+const dropStream=()=>{clearTimeout(streamTimer);streamFrame=null;$('stream').replaceChildren()};
+const tryStream=()=>{dropStream();streamTries++;
+  const f=streamFrame=document.createElement('iframe');f.title='Streaming market ticker by TradingView';f.src=streamUrl;$('stream').append(f);
+  streamTimer=setTimeout(()=>{if(streamTries<3)return tryStream();
+    dropStream();showStream(false,'Stream unavailable, retrying');
+    streamTimer=setTimeout(()=>{streamTries=0;tryStream()},120000)},7000)};
+addEventListener('message',e=>{if(!wantStream||!streamFrame||e.source!==streamFrame.contentWindow||e.origin!=='https://s.tradingview.com')return;
+  clearTimeout(streamTimer);streamTries=0;showStream(true)});
+const setSource=(src,save)=>{if(save)try{localStorage.setItem('ticker-source',src)}catch{}
+  if(src==='stream'){if(wantStream&&document.querySelector('header.streaming'))return;wantStream=true;streamTries=0;showStream(false,'Connecting to stream…');tryStream()}
+  else{wantStream=false;dropStream();showStream(false)}};
 $('srcstream').addEventListener('click',()=>setSource('stream',true));
 $('srcfeed').addEventListener('click',()=>setSource('feed',true));
 let srcPref=null;try{srcPref=localStorage.getItem('ticker-source')}catch{}
