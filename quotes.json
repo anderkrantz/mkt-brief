@@ -1,0 +1,20 @@
+{
+ "updated": "2026-12-26 14:03",
+ "source": "Yahoo Finance, delayed",
+ "quotes": [
+  {
+   "symbol": "CCMP",
+   "last": "25,187.15",
+   "change": "+0.63%",
+   "asof": "2026-12-24 14:15",
+   "url": "https://finance.yahoo.com/quote/%5EIXIC"
+  },
+  {
+   "symbol": "BRENT",
+   "last": "$88.22",
+   "change": "0.00%",
+   "asof": "2026-12-24 13:43",
+   "url": "https://finance.yahoo.com/quote/BZ%3DF"
+  }
+ ]
+}
