@@ -164,6 +164,21 @@ td.n,th.n{text-align:right;white-space:nowrap}
 footer{padding:10px 12px 24px;color:var(--mute);font:11px var(--mono);border-top:1px solid var(--line)}
 footer a{color:var(--dim)}
 @media(max-width:760px){.tapebar{flex-wrap:wrap}.tapebar #tapemsg,.tapebar .streamonly{flex:1 0 100%;order:-1}.tapebar .seg{margin-left:auto}.tapebar button{padding:0 8px}}
+/* Schwab tab */
+#v-sch a{color:var(--amb2);text-decoration:none}#v-sch a:hover{text-decoration:underline}
+#v-sch td{line-height:1.4}#v-sch .pb>p{max-width:80ch}
+.st{display:inline-block;font:700 10.5px/17px var(--mono);padding:0 6px;white-space:nowrap;border:1px solid}
+.st.p2{background:var(--up);border-color:var(--up);color:#000}.st.p1{color:var(--up)}.st.z{color:var(--dim)}.st.m1{color:var(--dn)}.st.m2{background:var(--dn);border-color:var(--dn);color:#000}
+.rng{position:relative;height:118px;margin:4px 14px 0}
+.rng .ax{position:absolute;left:0;right:0;top:56px;height:14px;background:#0a0c0f;border:1px solid var(--line2)}
+.rng .band{position:absolute;top:56px;height:14px;background:var(--amb)}
+.rng .pt{position:absolute;top:50px;width:2px;height:26px;background:#fff}
+.rng span{position:absolute;font:11px/1.35 var(--mono);transform:translateX(-50%);text-align:center;white-space:nowrap}
+.sect{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 16px;padding:4px 10px 8px}
+.sect div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid #151a20;align-items:start;font-size:12px}
+.sect b{display:block;color:#fff;font-size:12.5px}.sect span+span{color:var(--dim)}
+.bul{margin:0;padding:8px 10px 8px 24px;font-size:12.5px}.bul li{margin-bottom:6px;max-width:80ch}.bul b{color:#fff}
+@media(max-width:600px){#v-sch .hidem{display:none}.sect{grid-template-columns:1fr}.rng{margin:4px 20px 0}}
 @media(prefers-reduced-motion:reduce){.tape{overflow-x:auto}.tape-track,.view.on{animation:none}body::after{display:none}}
 @media(max-width:600px){table{font-size:11.5px}.feed li{grid-template-columns:40px minmax(0,1fr)}.feed .s{display:none}}
 </style>
@@ -397,9 +412,97 @@ footer a{color:var(--dim)}
   </div>
 </section>
 
+<!-- ═════ SCHWAB ═════ -->
+<section class="view" id="v-sch" role="tabpanel">
+  <div class="c12 method"><b>Schwab house view, in brief.</b> More positive on bonds for 2027 because starting yields are high, with a preference for short and intermediate maturities. Stocks: stay at your long-term allocation, broaden beyond mega-cap tech. The Fed is not finished. <span class="est">Our summary of Schwab Center for Financial Research work published Dec 2–23, 2026. Not Schwab's words unless quoted.</span></div>
+  <div class="p c12"><div class="kpis" id="schkpis"></div></div>
+
+  <div class="p c7">
+    <div class="ph"><span class="fn">FED</span>FED CALL &amp; RATES<span class="r">C. Martin</span></div>
+    <div class="pb"><div class="scroll"><table id="schfed"></table></div>
+    <div class="src"><a href="https://www.schwab.com/learn/story/fixed-income-outlook" target="_blank" rel="noopener">Fixed income outlook, Dec 4</a> · <a href="https://www.schwab.com/learn/story/fomc-meeting" target="_blank" rel="noopener">FOMC recap, Dec 9</a> · <a href="https://www.schwabassetmanagement.com/story/2027-market-outlook-us-economy-equities" target="_blank" rel="noopener">On Investing podcast, Dec 18</a></div></div>
+  </div>
+  <div class="p c5">
+    <div class="ph"><span class="fn">GC</span>10Y TREASURY vs SCHWAB'S RANGE</div>
+    <div class="pb">
+      <div class="rng" role="img" aria-label="Schwab expects the 10-year Treasury yield between 4.5% and 5%. It closed at 5.03% on December 24, just above the range. The October high was above 5.3%.">
+        <div class="ax"></div><div class="band" style="left:33.3%;width:33.4%"></div>
+        <div class="pt" style="left:68.7%"></div><div class="pt" style="left:86.7%;background:var(--mute)"></div>
+        <span style="left:50%;top:14px;color:var(--amb2)">Schwab range<br>4.5–5.0%</span>
+        <span style="left:68.7%;top:80px;color:#fff">Now<br>5.03%</span><span style="left:86.7%;top:14px;color:var(--dim)">Oct high<br>5.3%+</span>
+        <span style="left:2%;top:80px;color:var(--mute)">4.0%</span><span style="left:98%;top:80px;color:var(--mute)">5.5%</span>
+      </div>
+      <div class="read">The 10Y sits 3bp above the top of Schwab's range. Schwab sees more upside than downside risk to yields, and says the 10Y tends to peak near a cycle's last hike.</div>
+    </div>
+  </div>
+
+  <div class="p c7">
+    <div class="ph"><span class="fn">CRED</span>CREDIT &amp; BOND SECTORS<span class="r">yields Nov 27</span></div>
+    <div class="pb"><div class="scroll"><table id="schcred"></table></div>
+    <div class="read">The change that matters: in October Schwab still favored high yield. It now stops at neutral, because yields are high but spreads are about a point below their 20-year average.</div>
+    <div class="src"><a href="https://www.schwab.com/learn/story/fixed-income-outlook" target="_blank" rel="noopener">Fixed income outlook, Dec 4</a> · <a href="https://workplace.schwab.com/story/why-do-corporate-bonds-look-attractive-now" target="_blank" rel="noopener">Corporate bonds note, Oct 14</a> · <a href="https://www.schwab.com/learn/story/market-outlook" target="_blank" rel="noopener">2027 overview, Dec 11</a></div></div>
+  </div>
+  <div class="p c5">
+    <div class="ph"><span class="fn">MUNI</span>MUNICIPALS<span class="r">C. Howard · Dec 16</span></div>
+    <div class="pb"><div class="scroll"><table id="schmuni"></table></div>
+    <div class="read">Ignore the price swings, collect the income. A second straight negative year is unlikely in Schwab's view; it has not happened since at least 1980.</div>
+    <div class="src"><a href="https://www.schwab.com/learn/story/municipal-bond-outlook" target="_blank" rel="noopener">Municipal bond outlook, Dec 16</a></div></div>
+  </div>
+
+  <div class="p c6">
+    <div class="ph"><span class="fn">ECO</span>ECONOMY<span class="r">Sonders · Gordon</span></div>
+    <ul class="bul">
+      <li><b>Slower, not broken.</b> Growth should cool in 2027 from Q3's 4.3%, with resilient consumers cushioning it. Schwab gives no recession forecast.</li>
+      <li><b>AI spending is the swing factor.</b> It added nearly 2 points to Q3 GDP. Growth in forward capex is still near 140% but rolling over.</li>
+      <li><b>Inflation stays sticky.</b> Price pressure is broadening. Gordon treats that breadth as the key obstacle to getting back to 2%.</li>
+      <li><b>Jobs may firm up.</b> November payrolls fell 6,000, but claims and layoffs are low. Faster wages would be the inflation risk.</li>
+    </ul>
+    <div class="pb src"><a href="https://www.schwab.com/learn/story/us-stock-market-outlook" target="_blank" rel="noopener">US stocks and economy outlook, Dec 2</a> · <a href="https://www.schwabassetmanagement.com/story/2027-market-outlook-us-economy-equities" target="_blank" rel="noopener">Podcast, Dec 18</a></div>
+  </div>
+  <div class="p c6">
+    <div class="ph"><span class="fn">EQ</span>EQUITIES<span class="r">Sonders · Gordon · Ferrarone · Gibley</span></div>
+    <ul class="bul">
+      <li><b>US: neutral.</b> Hold long-term strategic weights, diversify and rebalance. Volatility likely persists through the first half.</li>
+      <li><b>Earnings look too hopeful.</b> Consensus has about 4% growth in Q2 2027, then roughly 20% in the second half. Sonders doubts the rebound.</li>
+      <li><b>Prefer equal weight and profitable small caps.</b> Tech supplies nearly 80% of expected 2027 S&amp;P earnings growth, about 60% of that from Nvidia and Micron.</li>
+      <li><b>Pace of hikes matters.</b> Stocks averaged about +10.5% in the first year of slow hiking cycles and −3.5% in fast ones (Ned Davis data, since 1946).</li>
+      <li><b>Global: constructive, high bar.</b> Favor quality and broader regions; positive on Japan.</li>
+    </ul>
+    <div class="pb src"><a href="https://www.schwab.com/learn/story/us-stock-market-outlook" target="_blank" rel="noopener">US outlook, Dec 2</a> · <a href="https://www.schwab.com/learn/story/global-stock-market-outlook" target="_blank" rel="noopener">Global outlook, Dec 7</a> · <a href="https://www.schwabassetmanagement.com/story/2027-market-outlook-us-economy-equities" target="_blank" rel="noopener">Podcast, Dec 18</a></div>
+  </div>
+
+  <div class="p c12">
+    <div class="ph"><span class="fn">SECT</span>SECTOR RATINGS · 6–12 MONTHS<span class="r">Nov 30</span></div>
+    <div class="sect" id="schsect"></div>
+    <div class="pb src"><a href="https://www.schwab.com/learn/story/stock-sector-outlook" target="_blank" rel="noopener">Monthly stock sector outlook, Dec 4</a></div>
+  </div>
+
+  <div class="p c7">
+    <div class="ph"><span class="fn">LOG</span>LATEST FROM SCHWAB · MEDIA AND X<span class="r">newest first</span></div>
+    <ul class="log" id="schlog"></ul>
+  </div>
+  <div class="p c5">
+    <div class="ph"><span class="fn">RISK</span>WHAT WOULD CHANGE THEIR VIEW</div>
+    <ul class="bul">
+      <li><b>More hikes:</b> above-trend growth, easy financial conditions, inflation that will not fade.</li>
+      <li><b>An earlier pause:</b> wider spreads, falling stocks or tighter conditions doing the Fed's work.</li>
+      <li><b>Lower yields:</b> slower growth, a lasting equity selloff, or a geopolitical rush into Treasuries.</li>
+      <li><b>Wider credit spreads:</b> heavy hyperscaler debt issuance, or doubts about AI returns.</li>
+      <li><b>Weaker munis:</b> heavy new supply outrunning demand.</li>
+    </ul>
+    <div class="ph" style="border-top:1px solid var(--line)"><span class="fn">IB</span>IN THEIR WORDS</div>
+    <div class="chat"><div class="msg">
+      <div class="who"><span>COLLIN MARTIN · HEAD OF FIXED INCOME</span><span class="dim">DEC 17</span></div>
+      <q>High starting yields help form a positive outlook for bond investing.</q>
+      <div class="src"><a href="https://pressroom.aboutschwab.com/news-details/2026/Schwab-Center-for-Financial-Research-Reveals-Its-2027-Market-Outlook-Between-Disruption-and-Equilibrium/default.aspx" target="_blank" rel="noopener">Schwab press release</a></div>
+    </div></div>
+    <div class="pb src">Coverage: public web pages and X posts that search engines index. X is only partly searchable, so some posts will be missing. Kathy Jones is excluded: she retired from Schwab on March 31, 2026.</div>
+  </div>
+</section>
+
 </main>
 
-<footer>MKT/BRIEF · Weekend edition, Sat Dec 26, 2026, covering the Dec 24 half-day close and news through Dec 26 · Panel figures are from the sources on the Themes tab · The STREAM ticker is TradingView's (index, oil and dollar prices are CFDs) · The OFFICIAL ticker loads delayed quotes (CNBC, with Yahoo Finance as fallback) refreshed by a scheduled job every ~15 min during US market hours; it can lag the market and is not for trading · CDX index levels are estimates · Keys 1–7 or type a function code to switch panels</footer>
+<footer>MKT/BRIEF · Weekend edition, Sat Dec 26, 2026, covering the Dec 24 half-day close and news through Dec 26 · Panel figures are from the sources on the Themes tab · The STREAM ticker is TradingView's (index, oil and dollar prices are CFDs) · The OFFICIAL ticker loads delayed quotes (CNBC, with Yahoo Finance as fallback) refreshed by a scheduled job every ~15 min during US market hours; it can lag the market and is not for trading · CDX index levels are estimates · Keys 1–8 or type a function code to switch panels</footer>
 
 <script>
 {
@@ -410,12 +513,12 @@ const kpis=(id,list)=>{$(id).innerHTML=list.map(k=>`<div class="k"><span class="
 const spark=pts=>{const mn=Math.min(...pts),mx=Math.max(...pts),w=100,h=22;const d=pts.map((p,i)=>`${(i/(pts.length-1)*w).toFixed(1)},${(h-2-(p-mn)/(mx-mn||1)*(h-4)).toFixed(1)}`).join(' ');const up=pts.at(-1)>=pts[0];return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${d}" fill="none" stroke="${up?'#35d07f':'#ff4d4d'}" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>`};
 
 /* ── Tabs ── */
-const tabs=[['ovr','OVR','Overview'],['eco','ECO','Macro'],['fed','FED','Rates & Fed'],['eq','EQ','Equities'],['pvt','PVT','Private Mkts'],['cds','CDS','CDS Movers'],['thm','THM','Themes']];
+const tabs=[['ovr','OVR','Overview'],['eco','ECO','Macro'],['fed','FED','Rates & Fed'],['eq','EQ','Equities'],['pvt','PVT','Private Mkts'],['cds','CDS','CDS Movers'],['thm','THM','Themes'],['sch','SCHW','Schwab Views']];
 $('nav').innerHTML=tabs.map((t,i)=>`<button role="tab" id="t-${t[0]}" aria-controls="v-${t[0]}" aria-selected="false"><kbd>${i+1}</kbd>${t[1]} <span style="font-weight:400">${t[2]}</span></button>`).join('');
 const show=key=>{tabs.forEach(t=>{const on=t[0]===key;$('t-'+t[0]).setAttribute('aria-selected',on);$('v-'+t[0]).classList.toggle('on',on)});if(location.hash!=='#'+key)history.replaceState(null,'','#'+key);requestAnimationFrame(drawAll)};
 tabs.forEach(t=>$('t-'+t[0]).addEventListener('click',()=>show(t[0])));
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const n=+e.key;if(n>=1&&n<=7)show(tabs[n-1][0]);if(e.key==='/'){e.preventDefault();$('cmd').focus()}});
-$('cmd').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=e.target.value.trim().toUpperCase().replace(/\s*<?GO>?$/,'');const alias={MACRO:'ECO',RATES:'FED',GC:'FED',EQUITY:'EQ',MOV:'EQ',PE:'PVT',CREDIT:'CDS',CDX:'CDS',THEMES:'THM',HOME:'OVR'};const code=alias[v]||v;const t=tabs.find(t=>t[1]===code);if(t){show(t[0]);e.target.value='';e.target.blur()}else{e.target.value='';e.target.placeholder='Unknown code. Try OVR ECO FED EQ PVT CDS THM'}});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const n=+e.key;if(n>=1&&n<=8)show(tabs[n-1][0]);if(e.key==='/'){e.preventDefault();$('cmd').focus()}});
+$('cmd').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=e.target.value.trim().toUpperCase().replace(/\s*<?GO>?$/,'');const alias={MACRO:'ECO',RATES:'FED',GC:'FED',EQUITY:'EQ',MOV:'EQ',PE:'PVT',CREDIT:'CDS',CDX:'CDS',THEMES:'THM',SCHWAB:'SCHW',SCH:'SCHW',HOME:'OVR'};const code=alias[v]||v;const t=tabs.find(t=>t[1]===code);if(t){show(t[0]);e.target.value='';e.target.blur()}else{e.target.value='';e.target.placeholder='Unknown code. Try OVR ECO FED EQ PVT CDS THM SCHW'}});
 
 /* ── Clock & market state ── */
 const nyNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));const m=+p.hour*60+ +p.minute;return {stamp:`${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`,open:!/Sat|Sun/.test(p.weekday)&&m>=570&&m<960}};
@@ -537,6 +640,14 @@ tbl('oas',['Index','Dec 8','Dec 11','Dec 15','Dec 16'],[['US High Yield','360bp'
 tbl('cal',['When (ET)','Event','Why it matters'],[['Mon Dec 28','<b class="am">2Y &amp; 5Y auctions</b> ($69B, $70B)','Top catalyst. First test of demand with the 10Y above 5%'],['Mon Dec 28','TeraWulf notes expected to close','AI-infrastructure financing at 10.25%'],['Wed Dec 30','FOMC minutes, 14:00','How many officials want more than two 2027 hikes'],['Thu Dec 31','Last trading day of 2026','Santa Claus window runs into Jan 5'],['Fri Jan 1','Markets closed','—'],['Jan 5','Anthropic lock-up','Up to 303M shares (carried)'],['Jan 8','December jobs','November payrolls fell 6,000'],['Jan 27','<b class="am">FOMC</b>','Hike ~85% priced'],['Jan 28','December PCE · Q4 GDP advance','First read on Q4 growth'],['By Jan 29','Nvidia board testimony','Senate Banking (carried)']]);
 
 $('sources').innerHTML=[['La Nación (AP), Dec 24 close',LN],['Kalkine, weekly wrap Dec 24',KAL],['TheStreet Pro, Dec 24',TS],['AP via ABC News, Dec 23','https://abcnews.com/Business/wireStory/major-us-stock-indexes-fared-wednesday-12232026-139154854'],['StockAnalysis, November PCE','https://stockanalysis.com/news/us-pce-inflation-november-2026/'],['InvestmentNews, PCE','https://investmentnews.com/equities/latest-pce-data-show-inflation-still-elevated-as-2026-draws-to-a-close/269592'],['Babypips, PCE and GDP','https://www.babypips.com/news/headline-us-core-pce-november-2026-yearly-rate-q3-gdp'],['StockAnalysis, BOJ','https://stockanalysis.com/news/boj-raises-rates-december-2026/'],['Advisor Perspectives, yields Dec 18','https://www.advisorperspectives.com/dshort/updates/2026/12/18/treasury-yields-snapshot-december-18-2026'],['Kalkine, 20Y auction','https://kalkine.com.au/news/economic-news/why-has-the-10-year-us-yield-held-at-502-after-an-encouraging-20-year-auction'],['Briefs, Treasuries Dec 24',BR],['Nation Thailand (Reuters), oil Dec 23','https://www.nationthailand.com/news/world/40075000'],['Khaleej Times (Reuters), oil Dec 24',KT],['Oilprice, Dec 22','https://oilprice.com/Energy/Crude-Oil/Brent-Surges-to-94-in-Pre-Christmas-Rally.html'],['Al Jazeera, Dec 21','https://www.aljazeera.com/news/2026/12/21/two-more-ships-attacked-in-hormuz-as-iran-remains-defiant'],['Seatrade Maritime, Dec 21','https://www.seatrade-maritime.com/security/four-vessels-struck-off-iraq-and-in-strait-of-hormuz'],['WarHistory.org, Dec 23','https://warhistory.org/maps/iran/2026-12-23/irans-army-says-3-more-oil-tankers-hit-mines-and-burned-east-of-the-strait-of-hormuz-on-23-december-6-since-the-evening-before-then-a-gas-carrier-the-irgc-claims-2-off-musandam'],['DatacenterDynamics, Iran threat','https://datacenterdynamics.com/en/news/iran-threatens-to-attack-us-data-centers-in-region-if-war-restarts'],['The Standard (Reuters), private credit','https://www.thestandard.com.hk/finance/article/352275/Private-credit-roundup-As-2026-closes-redemptions-ease-and-loan-stress-rises'],['JournalArta, Oracle and Nvidia week','https://journalarta.com/en/2026/12/19/oracle-nvidia-and-jabil-rally-as-ai-demand-shapes-the-week/'],['TradingKey, Oracle CDS','https://www.tradingkey.com/analysis/stocks/us-stocks/262350002-oracle-cloud-surge-ai-giants-cds-tighten-tradingkey'],['Aktiencheck, credit spreads','https://aktiencheck.de/en/artikel/unternehmensanleihen-usa-spread-101-basispunkte-ccc-risikoaufschlag-auf'],['Zawya (Reuters), junk bonds','https://www.zawya.com/en/world/global/riskiest-us-junk-bonds-signal-mounting-distress-fuel-broader-credit-fears-2996312']].map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ');
+
+/* ── Schwab ── */
+kpis('schkpis',[['FED CALL','1+ hike','next one early 2027','am'],['10Y RANGE','4.5–5.0%','now 5.03%, just above'],['DURATION','Short','below benchmark, not long bonds'],['IG CREDIT','Favored','5.9% avg yield','up'],['HIGH YIELD','Neutral','cut from favored in Dec'],['MUNIS','Positive','~7.3% top-bracket equiv.','up'],['US EQUITIES','Neutral','hold strategic weight'],['TOP SECTOR','Health Care','raised to Most Favored','up']]);
+tbl('schfed',['Topic','Schwab view','Where things stand'],[["<b>Fed path</b>", "Expected two hikes from Dec 4: one in December, one in early 2027. After the meeting, Martin still sees at least one more, at a gradual pace.", "December hike delivered (4.00–4.25%). Markets price ~85% odds for January; the Fed's median dot is 4.6% for end-2027."], ["<b>10Y yield</b>", "4.5–5.0%, with risks tilted higher. A sharp fall would need real growth fears.", "5.03% on Dec 24"], ["<b>Curve</b>", "Stays flat for a while. A deep inversion would need much stronger growth worries.", "2s10s about 17bp"], ["<b>Maturity</b>", "Short and intermediate over long. Too early to add long bonds aggressively.", "2Y 4.86% · 30Y 5.43%"], ["<b>TIPS</b>", "Favored. Real yields are high and investors own too few.", "5Y and 10Y breakevens near 2.2% (Nov 30)"]]);
+tbl('schcred',['Sector','View','Yield','Why'],[["<b>Investment grade</b>", "<span class=\"st p1\">Favored</span>", "5.9%", "Strong profits; near 5% available at 2–3 years. Watch AI-related supply."], ["<b>Preferreds</b>", "<span class=\"st p1\">Favored</span>", "7.5%", "Prices near 15-year lows. Expect volatility."], ["<b>High yield</b>", "<span class=\"st z\">Neutral ▼</span>", "8.6%", "Spreads thin and may drift wider. 54% of the index is BB."], ["<b>Bank loans</b>", "<span class=\"st z\">Neutral ▲</span>", "9.8%", "Coupons rise with hikes, but 74% is rated B or lower."]],[2]);
+tbl('schmuni',['Item','View'],[["<b>Index yield</b>", "4.3% (Dec 7), near a two-decade high"], ["<b>Taxable equivalent</b>", "~7.3% at 40.8%; 5.6% at a 24% bracket"], ["<b>Duration</b>", "Below the index's ~7 years"], ["<b>Curve</b>", "30Y AAA pays ~92.5% of Treasuries, the best ratio. A small long slice can make sense."], ["<b>Credit</b>", "73% of index is AAA/AA. Downgrades now exceed upgrades: normalizing, not alarming. Stay high quality."], ["<b>Supply</b>", "Heavy again in 2027, with demand expected to keep up"], ["<b>Tax policy</b>", "No major income-tax change expected in 2027"]]);
+$('schsect').innerHTML=[["Most favored", "Health Care ▲", "Strong expected earnings, defensive, less AI exposure"], ["More favored", "Energy", "Strong year, attractive valuations; oil has fallen"], ["More favored", "Financials", "Higher rates and steeper curve help lending"], ["More favored", "Industrials", "Power, defense and data-center demand; not cheap"], ["Neutral", "Technology", "AI growth offset by volatility and concentration"], ["Neutral", "Consumer Staples", "Steady demand, limited growth"], ["Neutral", "Materials ▼", "Earnings growth slowing sharply"], ["Less favored", "Communication Svcs", "Ad exposure; few stocks dominate"], ["Less favored", "Utilities", "Rate-sensitive, heavy financing needs"], ["Least favored", "Consumer Discretionary", "Exposed to weaker spending"], ["Least favored", "Real Estate", "Debt, rates, office and retail strain"]].map(s=>`<div><span><span class="st ${{'Most favored':'p2','More favored':'p1','Neutral':'z','Less favored':'m1','Least favored':'m2'}[s[0]]}">${s[0]}</span></span><span><b>${s[1]}</b>${s[2]}</span></div>`).join('');
+$('schlog').innerHTML=[["DEC 23 · X", "<b>Kevin Gordon:</b> November core PCE at 3.4% is the highest since November 2023. <a href=\"https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-23-dow-sp-500-nasdaq-090642629.html\" target=\"_blank\" rel=\"noopener\">via Yahoo Finance</a>"], ["DEC 23 · X", "<b>Liz Ann Sonders:</b> mostly off X until the New Year, so expect fewer posts. <a href=\"https://x.com/LizAnnSonders/status/2135718928462868966\" target=\"_blank\" rel=\"noopener\">post</a>"], ["DEC 18 · PODCAST", "<b>Martin, Sonders, Gordon:</b> more gradual hikes ahead, a flat curve, and second-half 2027 earnings estimates that look high. <a href=\"https://www.schwabassetmanagement.com/story/2027-market-outlook-us-economy-equities\" target=\"_blank\" rel=\"noopener\">transcript</a>"], ["DEC 18 · TRADER", "<b>Nathan Peterson:</b> bullish for the week of Dec 21, citing a possible W-shaped bottom. The S&amp;P then rose 1.8%. Next test was the 200-day average. No Dec 24 edition. <a href=\"https://www.schwab.com/learn/story/weekly-traders-outlook\" target=\"_blank\" rel=\"noopener\">article</a>"], ["DEC 18 · X", "<b>Sonders:</b> final December consumer sentiment 56.4, up from 51.5; one-year inflation expectations unchanged at 3.5%. <a href=\"https://x.com/LizAnnSonders/status/2133949992331329624\" target=\"_blank\" rel=\"noopener\">post</a>"], ["DEC 17 · CNBC", "<b>Martin:</b> likes investment-grade bonds at short to intermediate maturities; starting yield is the best guide to returns. <a href=\"https://www.cnbc.com/2026/12/17/credit-market-outlook-2027.html\" target=\"_blank\" rel=\"noopener\">article</a>"], ["DEC 17 · X", "<b>Sonders:</b> homebuilder sales outlook and buyer traffic are stuck at cycle lows. <a href=\"https://x.com/LizAnnSonders/status/2133548242294145518\" target=\"_blank\" rel=\"noopener\">post</a>"], ["DEC 16 · MUNIS", "<b>Cooper Howard:</b> volatile 2027 ahead, but focus on income. <a href=\"https://www.schwab.com/learn/story/municipal-bond-outlook\" target=\"_blank\" rel=\"noopener\">outlook</a>"], ["DEC 9 · FOMC", "<b>Martin:</b> hike was expected; the signal of a more aggressive 2027 path was the news. <a href=\"https://www.schwab.com/learn/story/fomc-meeting\" target=\"_blank\" rel=\"noopener\">recap</a>"]].map(b=>`<li><span class="d">${b[0]}</span><span>${b[1]}</span></li>`).join('');
 
 /* ── Charts ── */
 const drawSpx=()=>{const box=$('spx'),svg=box.querySelector('svg'),W=box.clientWidth,H=box.clientHeight;if(!W)return;
