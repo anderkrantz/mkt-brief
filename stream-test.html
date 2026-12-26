@@ -1,0 +1,12 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Stream test</title>
+<body><pre id="o"></pre><script>
+const o=document.getElementById('o'),t0=Date.now(),log=s=>{o.textContent+=((Date.now()-t0)/1000).toFixed(1)+'s '+s+'\n'};
+const cfg='#'+encodeURIComponent(JSON.stringify({symbols:[{proName:'FOREXCOM:SPXUSD',title:'S&P 500 CFD'},{proName:'BITSTAMP:BTCUSD',title:'Bitcoin'}],showSymbolLogo:false,isTransparent:false,displayMode:'regular',colorTheme:'dark',width:'100%',height:46}));
+const F={};
+const add=(n,u)=>{const f=document.createElement('iframe');f.width='100%';f.height=46;F[n]=f;f.onload=()=>log(n+' load event');f.src=u;document.body.append(f)};
+const seen={};
+addEventListener('message',e=>{const n=Object.keys(F).find(k=>F[k].contentWindow===e.source)||'other';const s=typeof e.data==='string'?e.data:JSON.stringify(e.data);const k=n+s.slice(0,40);seen[k]=(seen[k]||0)+1;if(seen[k]<4)log(n+' '+e.origin+' message '+s.slice(0,200))});
+for(let i=1;i<=6;i++)add('good'+i,'https://s.tradingview.com/embed-widget/ticker-tape/?locale=en'+cfg);
+add('bad','https://s.tradingview.com/embed-widget/no-such-widget/?locale=en'+cfg);
+setTimeout(()=>log('DONE'),14000);
+</script>
