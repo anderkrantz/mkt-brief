@@ -27,6 +27,7 @@ jobs:
       - name: Fetch quotes
         env:
           FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          DEBUG: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python3 scripts/fetch_quotes.py
       - name: Commit if changed
         run: |
