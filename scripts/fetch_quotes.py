@@ -18,7 +18,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 NY = ZoneInfo("America/New_York")
@@ -49,9 +49,56 @@ _opener.addheaders = [("User-Agent", UA), ("Accept", "application/json,text/html
                       ("Accept-Language", "en-US,en;q=0.9")]
 
 
+# ── US stock market calendar ──
+def _nth(y, m, weekday, n):
+    d = date(y, m, 1)
+    return d + timedelta((weekday - d.weekday()) % 7 + 7 * (n - 1))
+
+
+def _easter(y):
+    a, b, c = y % 19, y // 100, y % 100
+    h = (19 * a + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30
+    k = (32 + 2 * (b % 4) + 2 * (c // 4) - h - c % 4) % 7
+    m = (a + 11 * h + 22 * k) // 451
+    return date(y, (h + k - 7 * m + 114) // 31, (h + k - 7 * m + 114) % 31 + 1)
+
+
+def holidays(y):
+    """Scheduled NYSE full-day closures."""
+    last_may = date(y, 5, 31)
+    out = {_nth(y, 1, 0, 3), _nth(y, 2, 0, 3), _easter(y) - timedelta(2),
+           last_may - timedelta(last_may.weekday()), _nth(y, 9, 0, 1), _nth(y, 11, 3, 4)}
+    for d in (date(y, 1, 1), date(y, 6, 19), date(y, 7, 4), date(y, 12, 25)):
+        if d.weekday() == 6:
+            d += timedelta(1)
+        elif d.weekday() == 5:
+            if d.month == 1:  # a Saturday New Year's Day is not observed
+                continue
+            d -= timedelta(1)
+        out.add(d)
+    return out
+
+
+def trading_day(d):
+    return d.weekday() < 5 and d not in holidays(d.year)
+
+
+def half_day(d):
+    """13:00 ET closes: July 3, the day after Thanksgiving and Christmas Eve."""
+    return trading_day(d) and ((d.month, d.day) in ((7, 3), (12, 24)) or d == _nth(d.year, 11, 3, 4) + timedelta(1))
+
+
+def session_close(d, code):
+    """Closing time of the last US session on or before d."""
+    while not trading_day(d):
+        d -= timedelta(1)
+    h, m = (13, 0) if half_day(d) else (16, 0)
+    return datetime(d.year, d.month, d.day, h, 15 if code == "VIX" else m, tzinfo=NY)
+
+
 def market_window(now):
-    """True from 09:25 to 16:20 ET on weekdays (holidays simply produce no new data)."""
-    if now.weekday() >= 5:
+    """True from 09:25 to 16:20 ET on US trading days."""
+    if not trading_day(now.date()):
         return False
     m = now.hour * 60 + now.minute
     return 9 * 60 + 25 <= m <= 16 * 60 + 20
@@ -82,7 +129,7 @@ def build(code, kind, price, prev, when, url):
         pct = (price / prev - 1) * 100
         last = f"${price:,.2f}" if kind == "usd" else f"{price:,.2f}"
         change = "0.00%" if abs(pct) < 0.005 else f"{'+' if pct > 0 else '−'}{abs(pct):.2f}%"
-    return {"symbol": code, "last": last, "change": change, "asof": asof, "url": url}
+    return {"symbol": code, "last": last, "change": change, "asof": asof, "url": url, "prev": round(prev, 4)}
 
 
 def parse_time(s):
@@ -100,7 +147,7 @@ def parse_time(s):
 
 
 # ── CNBC ──
-def cnbc_time(v):
+def cnbc_time(v, code):
     """CNBC gives a full timestamp intraday but only a date once a session is over."""
     now = datetime.now(NY)
     t = parse_time(v)
@@ -109,11 +156,39 @@ def cnbc_time(v):
     m = re.match(r"^(\d{4})-(\d\d)-(\d\d)$", str(v or "").strip())
     if not m:
         return now
-    d = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), 16, 0, tzinfo=NY)
-    return now if (d.date() == now.date() and market_window(now)) else min(d, now)
+    d = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    return min(session_close(d, code), now)
 
 
-def fetch_cnbc():
+def cnbc_quote(code, kind, r, old):
+    """Turn one CNBC row into a quote.
+
+    Once a session is over CNBC (a) reports only a date, and for futures the official
+    settlement separately from the last trade, and (b) later resets the row: change
+    "UNCH", open 0.00 and the previous close overwritten with the latest one. For a reset
+    row the real previous close comes from the quote saved during that session.
+    """
+    price, chg, prev = num(r.get("last")), num(r.get("change")), num(r.get("previous_day_closing"))
+    when = cnbc_time(r.get("last_time"), code)
+    if price is not None and chg is not None:
+        prev = price - chg
+    reset = not chg and num(r.get("open")) == 0
+
+    settle, settled = num(r.get("settlePrice")), str(r.get("settleDate") or "")
+    if settle and re.match(r"^\d{4}-\d\d-\d\d$", settled) and "T" not in str(r.get("last_time")):
+        price = settle
+        when = min(datetime.fromisoformat(settled + "T14:30").replace(tzinfo=NY), datetime.now(NY))
+
+    if reset:
+        day = when.astimezone(NY).strftime("%Y-%m-%d")
+        if not (old and old.get("prev") and old["asof"][:10] == day):
+            raise ValueError("row was reset after the close and no previous close is saved")
+        prev = old["prev"]
+    return build(code, kind, price, prev, when,
+                 "https://www.cnbc.com/quotes/" + urllib.parse.quote(str(r.get("symbol")), safe=""))
+
+
+def fetch_cnbc(old):
     syms = "|".join(s[1] for s in SYMBOLS)
     url = ("https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?"
            + urllib.parse.urlencode({"symbols": syms, "requestMethod": "itv", "noform": "1",
@@ -128,7 +203,6 @@ def fetch_cnbc():
             print("CNBC row:", json.dumps({k: row.get(k) for k in (
                 "symbol", "last", "change", "change_pct", "previous_day_closing", "open", "last_time",
                 "last_timedate", "curmktstatus", "settlePrice", "settleDate", "expiration_date", "realTime", "ExtendedMktQuote")}))
-            print("  other keys:", sorted(row))
     by = {str(r.get("symbol")): r for r in rows}
     out = {}
     for code, csym, _, kind in SYMBOLS:
@@ -136,12 +210,7 @@ def fetch_cnbc():
         if not r:
             continue
         try:
-            price = num(r.get("last"))
-            chg = num(r.get("change"))
-            prev = price - chg if (price is not None and chg is not None) else num(r.get("previous_day_closing"))
-            when = cnbc_time(r.get("last_time"))
-            out[code] = build(code, kind, price, prev, when,
-                              "https://www.cnbc.com/quotes/" + urllib.parse.quote(csym, safe=""))
+            out[code] = cnbc_quote(code, kind, r, old.get(code))
         except Exception as e:  # noqa: BLE001
             print(f"  cnbc {code}: {e}")
     return out
@@ -196,7 +265,7 @@ def main():
 
     got, failed = {}, []
     try:
-        got = fetch_cnbc()
+        got = fetch_cnbc(old)
         print(f"CNBC: {len(got)}/{len(SYMBOLS)}")
     except Exception as e:  # noqa: BLE001
         print("CNBC failed:", e)
