@@ -100,6 +100,19 @@ def parse_time(s):
 
 
 # ── CNBC ──
+def cnbc_time(v):
+    """CNBC gives a full timestamp intraday but only a date once a session is over."""
+    now = datetime.now(NY)
+    t = parse_time(v)
+    if t and "T" in str(v):
+        return min(t, now)
+    m = re.match(r"^(\d{4})-(\d\d)-(\d\d)$", str(v or "").strip())
+    if not m:
+        return now
+    d = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), 16, 0, tzinfo=NY)
+    return now if (d.date() == now.date() and market_window(now)) else min(d, now)
+
+
 def fetch_cnbc():
     syms = "|".join(s[1] for s in SYMBOLS)
     url = ("https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?"
@@ -120,12 +133,9 @@ def fetch_cnbc():
             continue
         try:
             price = num(r.get("last"))
-            prev = num(r.get("previous_day_closing"))
-            if prev is None and price is not None:
-                chg = num(r.get("change"))
-                if chg is not None:
-                    prev = price - chg
-            when = parse_time(r.get("last_time")) or datetime.now(NY)
+            chg = num(r.get("change"))
+            prev = price - chg if (price is not None and chg is not None) else num(r.get("previous_day_closing"))
+            when = cnbc_time(r.get("last_time"))
             out[code] = build(code, kind, price, prev, when,
                               "https://www.cnbc.com/quotes/" + urllib.parse.quote(csym, safe=""))
         except Exception as e:  # noqa: BLE001
