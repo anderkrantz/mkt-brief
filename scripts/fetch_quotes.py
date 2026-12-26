@@ -7,8 +7,10 @@ its previous value from the existing quotes.json, so one bad fetch never
 blanks the ticker. Outside US market hours it exits without changes unless
 FORCE=1 is set (used for manual runs).
 """
+import http.cookiejar
 import json
 import os
+import urllib.error
 import sys
 import time
 import urllib.parse
@@ -49,17 +51,43 @@ def market_window(now):
     return 9 * 60 + 25 <= m <= 16 * 60 + 20
 
 
-def fetch_chart(sym):
-    url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
-           + urllib.parse.quote(sym, safe="") + "?range=1d&interval=5m")
-    last_err = None
-    for host in ("query1", "query2"):
-        u = url.replace("query1", host)
+_opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+_opener.addheaders = [("User-Agent", UA), ("Accept", "application/json,text/html;q=0.9,*/*;q=0.8"),
+                      ("Accept-Language", "en-US,en;q=0.9")]
+
+
+def warm_cookies():
+    """Yahoo rate-limits cookieless clients hard; pick up its consent cookie first."""
+    for u in ("https://fc.yahoo.com/", "https://finance.yahoo.com/"):
         try:
-            req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept": "application/json"})
-            with urllib.request.urlopen(req, timeout=20) as r:
-                data = json.load(r)
-            return data["chart"]["result"][0]["meta"]
+            _opener.open(u, timeout=15).read(2048)
+        except Exception:  # noqa: BLE001  (fc.yahoo.com answers 404 but still sets the cookie)
+            pass
+
+
+def fetch_chart(sym):
+    """Return chart meta plus the previous session's close, from daily bars."""
+    path = "/v8/finance/chart/" + urllib.parse.quote(sym, safe="") + "?range=5d&interval=1d"
+    last_err = None
+    for attempt, host in enumerate(("query1", "query2", "query1", "query2")):
+        try:
+            with _opener.open(f"https://{host}.finance.yahoo.com{path}", timeout=20) as r:
+                res = json.load(r)["chart"]["result"][0]
+            meta = dict(res["meta"])
+            ts = res.get("timestamp") or []
+            closes = (res.get("indicators", {}).get("quote") or [{}])[0].get("close") or []
+            bars = [(t, c) for t, c in zip(ts, closes) if c is not None]
+            mt = meta.get("regularMarketTime")
+            if bars and mt:
+                day = lambda t: datetime.fromtimestamp(int(t), NY).date()  # noqa: E731
+                # Last bar is the current (or latest) session; the one before it is the prior close.
+                prior = [c for t, c in bars if day(t) < day(mt)]
+                if prior:
+                    meta["prevSession"] = prior[-1]
+            return meta
+        except urllib.error.HTTPError as e:
+            last_err = e
+            time.sleep(3 * (attempt + 1) if e.code == 429 else 1)
         except Exception as e:  # noqa: BLE001
             last_err = e
             time.sleep(1)
@@ -68,7 +96,7 @@ def fetch_chart(sym):
 
 def fmt(code, kind, meta):
     price = meta.get("regularMarketPrice")
-    prev = meta.get("previousClose") or meta.get("chartPreviousClose")
+    prev = meta.get("prevSession") or meta.get("previousClose")
     ts = meta.get("regularMarketTime")
     if price is None or prev in (None, 0) or ts is None:
         raise ValueError(f"{code}: incomplete data")
@@ -105,6 +133,7 @@ def main():
     except Exception:  # noqa: BLE001
         pass
 
+    warm_cookies()
     quotes, ok, failed = [], 0, []
     for code, sym, kind in SYMBOLS:
         try:
@@ -114,7 +143,7 @@ def main():
             failed.append(str(e))
             if code in old:
                 quotes.append(old[code])
-        time.sleep(0.4)
+        time.sleep(1.5)
 
     print(f"Fetched {ok}/{len(SYMBOLS)}")
     for f_ in failed:
