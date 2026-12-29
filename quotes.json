@@ -1,52 +1,52 @@
 {
- "updated": "2026-12-29 14:45",
+ "updated": "2026-12-29 15:00",
  "source": "CNBC, delayed",
  "quotes": [
   {
    "symbol": "SPX",
-   "last": "7,389.05",
-   "change": "−0.40%",
-   "asof": "2026-12-29 14:45",
+   "last": "7,387.01",
+   "change": "−0.43%",
+   "asof": "2026-12-29 15:00",
    "url": "https://www.cnbc.com/quotes/.SPX",
    "prev": 7418.97
   },
   {
    "symbol": "INDU",
-   "last": "50,437.20",
-   "change": "−0.09%",
-   "asof": "2026-12-29 14:45",
+   "last": "50,441.23",
+   "change": "−0.08%",
+   "asof": "2026-12-29 15:00",
    "url": "https://www.cnbc.com/quotes/.DJI",
    "prev": 50481.92
   },
   {
    "symbol": "CCMP",
-   "last": "24,916.31",
-   "change": "−0.69%",
-   "asof": "2026-12-29 14:45",
+   "last": "24,899.54",
+   "change": "−0.76%",
+   "asof": "2026-12-29 15:00",
    "url": "https://www.cnbc.com/quotes/.IXIC",
    "prev": 25090.631
   },
   {
    "symbol": "RTY",
-   "last": "2,678.43",
-   "change": "−0.51%",
-   "asof": "2026-12-29 14:30",
+   "last": "2,680.49",
+   "change": "−0.43%",
+   "asof": "2026-12-29 14:45",
    "url": "https://www.cnbc.com/quotes/.RUT",
-   "prev": 2692.192
+   "prev": 2692.193
   },
   {
    "symbol": "VIX",
-   "last": "15.68",
-   "change": "+1.62%",
-   "asof": "2026-12-29 14:45",
+   "last": "15.63",
+   "change": "+1.30%",
+   "asof": "2026-12-29 15:00",
    "url": "https://www.cnbc.com/quotes/.VIX",
    "prev": 15.43
   },
   {
    "symbol": "UST10Y",
-   "last": "5.07%",
-   "change": "+3bp",
-   "asof": "2026-12-29 14:44",
+   "last": "5.06%",
+   "change": "+2.8bp",
+   "asof": "2026-12-29 15:00",
    "url": "https://www.cnbc.com/quotes/US10Y",
    "prev": 5.036
   },
@@ -54,23 +54,23 @@
    "symbol": "UST2Y",
    "last": "4.86%",
    "change": "−0.1bp",
-   "asof": "2026-12-29 14:41",
+   "asof": "2026-12-29 14:59",
    "url": "https://www.cnbc.com/quotes/US2Y",
    "prev": 4.865
   },
   {
    "symbol": "UST30Y",
    "last": "5.46%",
-   "change": "+2.3bp",
-   "asof": "2026-12-29 14:45",
+   "change": "+2.2bp",
+   "asof": "2026-12-29 14:59",
    "url": "https://www.cnbc.com/quotes/US30Y",
    "prev": 5.438
   },
   {
    "symbol": "BRENT",
-   "last": "$89.18",
-   "change": "−1.08%",
-   "asof": "2026-12-29 14:35",
+   "last": "$89.27",
+   "change": "−0.98%",
+   "asof": "2026-12-29 14:50",
    "url": "https://www.cnbc.com/quotes/%40LCO.1",
    "prev": 90.15
   },
@@ -78,39 +78,39 @@
    "symbol": "WTI",
    "last": "$78.87",
    "change": "−1.28%",
-   "asof": "2026-12-29 14:35",
+   "asof": "2026-12-29 14:50",
    "url": "https://www.cnbc.com/quotes/%40CL.1",
    "prev": 79.89
   },
   {
    "symbol": "NVDA",
-   "last": "$139.84",
-   "change": "−1.42%",
-   "asof": "2026-12-29 14:45",
+   "last": "$139.74",
+   "change": "−1.49%",
+   "asof": "2026-12-29 15:00",
    "url": "https://www.cnbc.com/quotes/NVDA",
    "prev": 141.85
   },
   {
    "symbol": "MU",
-   "last": "$714.66",
-   "change": "−4.23%",
-   "asof": "2026-12-29 14:45",
+   "last": "$712.05",
+   "change": "−4.59%",
+   "asof": "2026-12-29 15:00",
    "url": "https://www.cnbc.com/quotes/MU",
-   "prev": 746.26
+   "prev": 746.27
   },
   {
    "symbol": "AMD",
-   "last": "$477.00",
-   "change": "−1.47%",
-   "asof": "2026-12-29 14:45",
+   "last": "$476.42",
+   "change": "−1.59%",
+   "asof": "2026-12-29 15:00",
    "url": "https://www.cnbc.com/quotes/AMD",
    "prev": 484.13
   },
   {
    "symbol": "SMH",
-   "last": "$443.65",
-   "change": "−1.78%",
-   "asof": "2026-12-29 14:45",
+   "last": "$443.05",
+   "change": "−1.92%",
+   "asof": "2026-12-29 15:00",
    "url": "https://www.cnbc.com/quotes/SMH",
    "prev": 451.71
   }
