@@ -4,15 +4,15 @@
  "quotes": [
   {
    "symbol": "SPX",
-   "last": "7,384.04",
-   "change": "−0.47%",
+   "last": "7,384.55",
+   "change": "−0.46%",
    "asof": "2026-12-29 14:00",
    "url": "https://www.cnbc.com/quotes/.SPX",
    "prev": 7418.97
   },
   {
    "symbol": "INDU",
-   "last": "50,389.06",
+   "last": "50,392.90",
    "change": "−0.18%",
    "asof": "2026-12-29 14:00",
    "url": "https://www.cnbc.com/quotes/.DJI",
@@ -20,24 +20,24 @@
   },
   {
    "symbol": "CCMP",
-   "last": "24,928.57",
-   "change": "−0.65%",
+   "last": "24,931.82",
+   "change": "−0.63%",
    "asof": "2026-12-29 14:00",
    "url": "https://www.cnbc.com/quotes/.IXIC",
    "prev": 25090.63
   },
   {
    "symbol": "RTY",
-   "last": "2,678.64",
-   "change": "−0.50%",
+   "last": "2,678.51",
+   "change": "−0.51%",
    "asof": "2026-12-29 13:45",
    "url": "https://www.cnbc.com/quotes/.RUT",
-   "prev": 2692.193
+   "prev": 2692.192
   },
   {
    "symbol": "VIX",
-   "last": "15.81",
-   "change": "+2.46%",
+   "last": "15.80",
+   "change": "+2.40%",
    "asof": "2026-12-29 14:00",
    "url": "https://www.cnbc.com/quotes/.VIX",
    "prev": 15.43
@@ -68,8 +68,8 @@
   },
   {
    "symbol": "BRENT",
-   "last": "$89.35",
-   "change": "−0.89%",
+   "last": "$89.37",
+   "change": "−0.87%",
    "asof": "2026-12-29 13:50",
    "url": "https://www.cnbc.com/quotes/%40LCO.1",
    "prev": 90.15
@@ -84,23 +84,23 @@
   },
   {
    "symbol": "NVDA",
-   "last": "$139.67",
-   "change": "−1.54%",
+   "last": "$139.72",
+   "change": "−1.50%",
    "asof": "2026-12-29 14:00",
    "url": "https://www.cnbc.com/quotes/NVDA",
-   "prev": 141.86
+   "prev": 141.85
   },
   {
    "symbol": "MU",
-   "last": "$714.29",
-   "change": "−4.28%",
+   "last": "$714.26",
+   "change": "−4.29%",
    "asof": "2026-12-29 14:00",
    "url": "https://www.cnbc.com/quotes/MU",
    "prev": 746.26
   },
   {
    "symbol": "AMD",
-   "last": "$476.97",
+   "last": "$476.96",
    "change": "−1.48%",
    "asof": "2026-12-29 14:00",
    "url": "https://www.cnbc.com/quotes/AMD",
@@ -108,8 +108,8 @@
   },
   {
    "symbol": "SMH",
-   "last": "$444.08",
-   "change": "−1.69%",
+   "last": "$444.13",
+   "change": "−1.68%",
    "asof": "2026-12-29 14:00",
    "url": "https://www.cnbc.com/quotes/SMH",
    "prev": 451.71
