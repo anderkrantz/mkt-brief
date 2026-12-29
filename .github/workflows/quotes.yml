@@ -1,45 +1,38 @@
 name: Ticker quotes
 
-# Refreshes quotes.json for the brief's scrolling ticker.
-# Runs every 15 minutes on weekdays across the US session (UTC hours cover
-# both EST and EDT); the script itself skips runs outside 09:25-16:20 ET.
-# GitHub may start scheduled runs late under load.
+# Refreshes quotes.json for the brief's scrolling ticker about every 15 minutes
+# during the US session. One run stays up and does the timing itself, because
+# GitHub often starts scheduled runs 40-60 minutes apart. The frequent schedule
+# only makes sure a run is up before the open and another is waiting to take
+# over when the first nears GitHub's 6-hour job limit. See scripts/ticker_loop.py.
 on:
   schedule:
-    - cron: "*/15 13-21 * * 1-5"
+    - cron: "*/15 12-21 * * 1-5"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+# Scheduled runs: one at a time, one waiting. Manual runs do a single fetch and
+# have their own group so they neither wait for the loop nor displace the waiting run.
 concurrency:
-  group: ticker-quotes
+  group: ticker-quotes-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
   quotes:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
-      - name: Fetch quotes
+      - name: Refresh quotes
         env:
           FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
           DEBUG: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
-        run: python3 scripts/fetch_quotes.py
-      - name: Commit if changed
+          PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          if git diff --quiet -- quotes.json && [ -z "$(git ls-files --others --exclude-standard quotes.json)" ]; then
-            echo "No changes"; exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add quotes.json
-          git commit -m "Ticker quotes $(TZ=America/New_York date '+%Y-%m-%d %H:%M') ET"
-          for i in 1 2 3; do
-            git pull --rebase --quiet origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
-            sleep 5
-          done
-          exit 1
+          python3 -u scripts/ticker_loop.py ${{ github.event_name == 'workflow_dispatch' && '--once' || '' }}
