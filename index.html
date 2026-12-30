@@ -27,7 +27,7 @@ a{color:var(--amb2)}
 /* ── Header ── */
 header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line2)}
 .topbar{display:flex;align-items:center;gap:12px;padding:6px 12px;font-family:var(--mono);font-size:11px}
-.brand{background:var(--amb);color:#000;font-weight:800;padding:2px 8px;letter-spacing:.04em}
+.brand{background:var(--amb);color:#000;font:600 17px var(--mono);letter-spacing:0;padding:3px 10px;white-space:nowrap}
 .ed{color:var(--amb2)}
 .cmd{flex:1;display:flex;align-items:center;gap:6px;background:#000;border:1px solid var(--line2);padding:0 8px;max-width:420px}
 .cmd span{color:var(--amb)}
@@ -45,14 +45,14 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px s
 
 /* ticker */
 .tape{overflow:hidden;border-bottom:1px solid var(--line);background:#050607}
-.tape-track{display:flex;gap:28px;white-space:nowrap;padding:5px 0;font:12px var(--mono);animation:tape 60s linear infinite;width:max-content}
+.tape-track{display:flex;gap:40px;white-space:nowrap;padding:11px 0;font:17px var(--mono);animation:tape 60s linear infinite;width:max-content}
 .tape:hover .tape-track{animation-play-state:paused}
 .tape-track span b{color:var(--amb2);font-weight:500;margin-right:6px}
 @keyframes tape{to{transform:translateX(-50%)}}
 .tape-track a{color:inherit;text-decoration:none}.tape-track a:hover{text-decoration:underline}
-.tape-track small{font-size:10px;color:var(--mute);margin-left:5px}
-.stream{position:absolute;left:0;width:100%;opacity:0;pointer-events:none;height:46px;overflow:hidden;border-bottom:1px solid var(--line);background:#0f0f0f}
-.stream iframe{display:block;width:100%;height:46px;border:0}
+.tape-track small{font-size:12px;color:var(--mute);margin-left:5px}
+.stream{position:absolute;left:0;width:100%;opacity:0;pointer-events:none;height:64px;overflow:hidden;border-bottom:1px solid var(--line);background:#0f0f0f}
+.stream iframe{display:block;width:calc(100% / 1.38);height:46px;border:0;transform:scale(1.38);transform-origin:0 0}
 .stream:empty{display:none}.streaming .stream{position:static;opacity:1;pointer-events:auto}.streaming .tape,.streaming .feedonly,.tapebar .streamonly{display:none}.streaming .tapebar .streamonly{display:inline}
 .tapebar .streamonly{flex:1}.tapebar .seg{display:flex;flex:none}.tapebar .seg button+button{border-left:0}
 .tapebar .seg button[aria-pressed=true]{background:var(--amb);color:#000}
@@ -64,7 +64,7 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px s
 .tapebar button:focus-visible{outline:2px solid var(--amb2);outline-offset:-2px}
 
 /* function keys */
-nav{display:flex;gap:2px;padding:4px 12px 0;overflow-x:auto;scrollbar-width:none}
+nav{display:flex;gap:2px;padding:4px 12px 0;overflow-x:auto;scrollbar-width:none;border-bottom:2px solid var(--amb)}
 nav button{flex:none;display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-bottom:0;color:var(--dim);
   font:600 11.5px var(--mono);padding:0 12px;height:32px;cursor:pointer;transition:background .15s,color .15s}
 nav button kbd{background:#000;color:var(--amb);padding:0 5px;font:11px var(--mono);border:1px solid var(--line2)}
@@ -90,7 +90,7 @@ main{padding:8px 12px 40px}
 .src{font-size:11px;color:var(--mute);margin-top:6px}
 .c12{grid-column:span 12}.c9{grid-column:span 9}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}.c3{grid-column:span 3}
 @media(max-width:1180px){.c3,.c4,.c5{grid-column:span 6}.c7,.c8,.c9{grid-column:span 12}}
-@media(max-width:760px){.view.on>*{grid-column:span 12}.clock{display:none}.cmd{max-width:none}.ed{display:none}}
+@media(max-width:760px){.view.on>*{grid-column:span 12}.clock{display:none}.ed{display:none}}
 
 /* KPI tiles */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:1px;background:var(--line)}
@@ -188,12 +188,12 @@ footer a{color:var(--dim)}
 
 <header>
   <div class="topbar">
-    <span class="brand">MKT/BRIEF</span>
+    <span class="brand">US Market Intelligence</span>
     <span class="ed">LATE-MORNING EDITION · WED DEC 30, 2026 · INTRADAY 11:00 ET</span>
-    <label class="cmd" for="cmd"><span>›</span><input id="cmd" autocomplete="off" spellcheck="false" placeholder="type EQ, FED, CDS… then Enter" aria-label="Command line: type a function code and press Enter"></label>
     <div class="clock"><span>NY <b id="ny">--:--</b></span><span>SF <b id="sf">--:--</b></span></div>
     <span class="mkt shut" id="mktstate">CLOSED</span>
   </div>
+  <nav role="tablist" id="nav"></nav>
   <div class="alert">
     <span class="tag">ALERT</span>
     <p><b>The flat open has faded: S&amp;P 500 7,365.33 (−0.38%), Nasdaq 24,816.64 (−0.48%), Dow 50,236.24 (−0.44%) and Russell 2000 −1.00% at 11:00 ET, on track for a third straight loss, with the VIX up to 16.03 (CNBC).</b> The 10Y holds 5.07% (+0.4bp) and the 30Y 5.47% (+1.3bp) into the 14:00 ET FOMC minutes, chasing a 10th straight daily rise. <b>EIA confirmed the glut:</b> crude stocks +4.96M bbl vs +0.5M expected, distillates +4.38M (Squawk), and Brent is $87.18 (−2.45%), WTI $76.90 (−2.57%). Cyber is still bid: SentinelOne +11.3% after BofA named it a preferred pick (Raspberry Trades, 11:12).</p>
@@ -201,7 +201,6 @@ footer a{color:var(--dim)}
   <div class="tape" aria-label="Market ticker"><div class="tape-track" id="tape"></div></div>
   <div class="stream" id="stream"></div>
   <div class="tapebar"><span class="live feedonly" id="tapelive">STATIC</span><span class="feedonly" id="tapemsg" role="status"></span><span class="feedonly am" id="streamnote" role="status"></span><span class="streamonly">Streaming by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> · indices, oil and dollar are CFDs, not official levels · stocks 15 min delayed · yields daily</span><span class="seg" role="group" aria-label="Ticker source"><button id="srcstream" aria-pressed="false" title="Continuously updating TradingView quotes">STREAM</button><button id="srcfeed" aria-pressed="true" title="Official index levels, VIX and Treasury yields from CNBC, updated about every 15 minutes">OFFICIAL</button></span><button class="feedonly" id="taperef" title="Check for newer delayed quotes">RELOAD QUOTES</button></div>
-  <nav role="tablist" id="nav"></nav>
 </header>
 
 <main>
@@ -506,7 +505,7 @@ footer a{color:var(--dim)}
 
 </main>
 
-<footer>MKT/BRIEF · Late-morning edition, Wed Dec 30, 2026, covering the Dec 29 close and news through ~11:15 ET Dec 30 (incl. the 09:45 Chicago PMI and 10:30 EIA stocks; FOMC minutes are due 14:00 ET, after this edition) · Quotes as of 10:45–11:00 ET · Items marked carried are from earlier editions · Panel figures are from the sources on the Themes tab · The STREAM ticker is TradingView's (index, oil and dollar prices are CFDs) · The OFFICIAL ticker loads delayed quotes (CNBC, with Yahoo Finance as fallback) refreshed by a scheduled job every ~15 min during US market hours; it can lag the market and is not for trading · CDX index levels are estimates · Keys 1–8 or type a function code to switch panels</footer>
+<footer>MKT/BRIEF · Late-morning edition, Wed Dec 30, 2026, covering the Dec 29 close and news through ~11:15 ET Dec 30 (incl. the 09:45 Chicago PMI and 10:30 EIA stocks; FOMC minutes are due 14:00 ET, after this edition) · Quotes as of 10:45–11:00 ET · Items marked carried are from earlier editions · Panel figures are from the sources on the Themes tab · The STREAM ticker is TradingView's (index, oil and dollar prices are CFDs) · The OFFICIAL ticker loads delayed quotes (CNBC, with Yahoo Finance as fallback) refreshed by a scheduled job every ~15 min during US market hours; it can lag the market and is not for trading · CDX index levels are estimates · Keys 1–8 switch panels</footer>
 
 <script>
 {
@@ -519,10 +518,9 @@ const spark=pts=>{const mn=Math.min(...pts),mx=Math.max(...pts),w=100,h=22;const
 /* ── Tabs ── */
 const tabs=[['ovr','OVR','Overview'],['eco','ECO','Macro'],['fed','FED','Rates & Fed'],['eq','EQ','Equities'],['pvt','PVT','Private Mkts'],['cds','CDS','CDS Movers'],['thm','THM','Themes'],['sch','SCHW','Schwab Views']];
 $('nav').innerHTML=tabs.map((t,i)=>`<button role="tab" id="t-${t[0]}" aria-controls="v-${t[0]}" aria-selected="false"><kbd>${i+1}</kbd>${t[1]} <span style="font-weight:400">${t[2]}</span></button>`).join('');
-const show=key=>{tabs.forEach(t=>{const on=t[0]===key;$('t-'+t[0]).setAttribute('aria-selected',on);$('v-'+t[0]).classList.toggle('on',on)});if(location.hash!=='#'+key)history.replaceState(null,'','#'+key);requestAnimationFrame(drawAll)};
+const show=key=>{tabs.forEach(t=>{const on=t[0]===key;$('t-'+t[0]).setAttribute('aria-selected',on);$('v-'+t[0]).classList.toggle('on',on)});requestAnimationFrame(drawAll);try{if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)}catch{}};
 tabs.forEach(t=>$('t-'+t[0]).addEventListener('click',()=>show(t[0])));
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const n=+e.key;if(n>=1&&n<=8)show(tabs[n-1][0]);if(e.key==='/'){e.preventDefault();$('cmd').focus()}});
-$('cmd').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=e.target.value.trim().toUpperCase().replace(/\s*<?GO>?$/,'');const alias={MACRO:'ECO',RATES:'FED',GC:'FED',EQUITY:'EQ',MOV:'EQ',PE:'PVT',CREDIT:'CDS',CDX:'CDS',THEMES:'THM',SCHWAB:'SCHW',SCH:'SCHW',HOME:'OVR'};const code=alias[v]||v;const t=tabs.find(t=>t[1]===code);if(t){show(t[0]);e.target.value='';e.target.blur()}else{e.target.value='';e.target.placeholder='Unknown code. Try OVR ECO FED EQ PVT CDS THM SCHW'}});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const n=+e.key;if(n>=1&&n<=8)show(tabs[n-1][0]);});
 
 /* ── Clock & market state ── */
 const nyNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));const m=+p.hour*60+ +p.minute;return {stamp:`${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`,open:!/Sat|Sun/.test(p.weekday)&&m>=570&&m<960}};
