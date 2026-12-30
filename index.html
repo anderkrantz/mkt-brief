@@ -64,14 +64,25 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px s
 .tapebar button:focus-visible{outline:2px solid var(--amb2);outline-offset:-2px}
 
 /* function keys */
-nav{display:flex;gap:2px;padding:4px 12px 0;overflow-x:auto;scrollbar-width:none;border-bottom:2px solid var(--amb)}
-nav button{flex:none;display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-bottom:0;color:var(--dim);
-  font:600 11.5px var(--mono);padding:0 12px;height:32px;cursor:pointer;transition:background .15s,color .15s}
-nav button kbd{background:#000;color:var(--amb);padding:0 5px;font:11px var(--mono);border:1px solid var(--line2)}
-nav button:hover{color:var(--ink);background:var(--panel2)}
-nav button[aria-selected=true]{background:var(--amb);color:#000}
-nav button[aria-selected=true] kbd{background:#000;color:var(--amb)}
-nav button:focus-visible,.cmd input:focus-visible{outline:2px solid var(--amb2);outline-offset:-2px}
+nav{display:flex;align-items:flex-end;padding:10px 16px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;border-bottom:2px solid var(--amb);background:linear-gradient(#0b0d10,#07080a)}
+nav::-webkit-scrollbar{display:none}
+nav button{position:relative;flex:none;display:flex;gap:8px;align-items:center;margin-right:-14px;padding:0 16px 0 28px;height:42px;
+  border:1px solid #2b333d;border-bottom:0;border-radius:12px 12px 0 0;cursor:pointer;color:#9aa4ae;
+  background:linear-gradient(#1b2129,#121619);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),7px 0 12px -7px rgba(0,0,0,.9);
+  font:600 17px/1 var(--mono);letter-spacing:-.02em;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),background .15s,color .15s;-webkit-tap-highlight-color:transparent}
+nav button:first-child{padding-left:16px}
+nav button span{letter-spacing:-.03em}
+nav button kbd{background:#000;color:var(--amb);padding:2px 6px;font:500 13px/1 var(--mono);border:1px solid var(--line2);border-radius:5px}
+nav button:hover{color:var(--ink);background:linear-gradient(#232a33,#171c21);transform:translateY(-2px)}
+nav button:active{transform:translateY(1px) scale(.985);transition:transform 60ms ease-out}
+nav button[aria-selected=true]{z-index:50!important;height:46px;margin-bottom:-2px;color:#000;border-color:var(--amb);transform:none;
+  background:linear-gradient(#ffc061,var(--amb) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),8px 0 14px -6px rgba(0,0,0,.95),-8px 0 14px -6px rgba(0,0,0,.95)}
+nav button[aria-selected=true] kbd{background:#000;color:var(--amb);border-color:#000}
+nav button:focus-visible{outline:2px solid var(--amb2);outline-offset:-4px}
+@media(max-width:1540px){nav button:not([aria-selected=true]) span{display:none}}
+@media(max-width:760px){nav{padding:8px 10px 0}nav button{font-size:14px;height:36px;padding:0 16px 0 26px;margin-right:-12px}nav button[aria-selected=true]{height:40px}nav button kbd{font-size:11px}}
+@media(prefers-reduced-motion:reduce){nav button,nav button:hover,nav button:active{transition:background .15s,color .15s;transform:none}}
 
 /* ── Grid & panels ── */
 main{padding:8px 12px 40px}
@@ -517,7 +528,7 @@ const spark=pts=>{const mn=Math.min(...pts),mx=Math.max(...pts),w=100,h=22;const
 
 /* ── Tabs ── */
 const tabs=[['ovr','OVR','Overview'],['eco','ECO','Macro'],['fed','FED','Rates & Fed'],['eq','EQ','Equities'],['pvt','PVT','Private Mkts'],['cds','CDS','CDS Movers'],['thm','THM','Themes'],['sch','SCHW','Schwab Views']];
-$('nav').innerHTML=tabs.map((t,i)=>`<button role="tab" id="t-${t[0]}" aria-controls="v-${t[0]}" aria-selected="false"><kbd>${i+1}</kbd>${t[1]} <span style="font-weight:400">${t[2]}</span></button>`).join('');
+$('nav').innerHTML=tabs.map((t,i)=>`<button role="tab" title="${t[2]}" style="z-index:${tabs.length-i}" id="t-${t[0]}" aria-controls="v-${t[0]}" aria-selected="false"><kbd>${i+1}</kbd>${t[1]} <span style="font-weight:400">${t[2]}</span></button>`).join('');
 const show=key=>{tabs.forEach(t=>{const on=t[0]===key;$('t-'+t[0]).setAttribute('aria-selected',on);$('v-'+t[0]).classList.toggle('on',on)});requestAnimationFrame(drawAll);try{if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)}catch{}};
 tabs.forEach(t=>$('t-'+t[0]).addEventListener('click',()=>show(t[0])));
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const n=+e.key;if(n>=1&&n<=8)show(tabs[n-1][0]);});
