@@ -1,20 +1,20 @@
 {
- "updated": "2026-12-30 16:00",
+ "updated": "2026-12-30 16:15",
  "source": "CNBC, delayed",
  "quotes": [
   {
    "symbol": "SPX",
-   "last": "7,331.17",
+   "last": "7,331.44",
    "change": "−0.84%",
-   "asof": "2026-12-30 16:00",
+   "asof": "2026-12-30 16:15",
    "url": "https://www.cnbc.com/quotes/.SPX",
    "prev": 7393.4
   },
   {
    "symbol": "INDU",
-   "last": "49,961.35",
+   "last": "49,962.51",
    "change": "−0.98%",
-   "asof": "2026-12-30 16:00",
+   "asof": "2026-12-30 16:15",
    "url": "https://www.cnbc.com/quotes/.DJI",
    "prev": 50455.94
   },
@@ -22,47 +22,47 @@
    "symbol": "CCMP",
    "last": "24,729.82",
    "change": "−0.83%",
-   "asof": "2026-12-30 16:00",
+   "asof": "2026-12-30 16:15",
    "url": "https://www.cnbc.com/quotes/.IXIC",
    "prev": 24936.333
   },
   {
    "symbol": "RTY",
-   "last": "2,642.56",
-   "change": "−1.63%",
-   "asof": "2026-12-30 15:44",
+   "last": "2,645.32",
+   "change": "−1.53%",
+   "asof": "2026-12-30 16:00",
    "url": "https://www.cnbc.com/quotes/.RUT",
-   "prev": 2686.329
+   "prev": 2686.33
   },
   {
    "symbol": "VIX",
-   "last": "16.74",
-   "change": "+7.65%",
-   "asof": "2026-12-30 15:59",
+   "last": "16.82",
+   "change": "+8.17%",
+   "asof": "2026-12-30 16:15",
    "url": "https://www.cnbc.com/quotes/.VIX",
    "prev": 15.55
   },
   {
    "symbol": "UST10Y",
    "last": "5.07%",
-   "change": "+0.2bp",
-   "asof": "2026-12-30 15:59",
+   "change": "+0.4bp",
+   "asof": "2026-12-30 16:14",
    "url": "https://www.cnbc.com/quotes/US10Y",
    "prev": 5.064
   },
   {
    "symbol": "UST2Y",
    "last": "4.85%",
-   "change": "−1.7bp",
-   "asof": "2026-12-30 15:59",
+   "change": "−1.4bp",
+   "asof": "2026-12-30 16:15",
    "url": "https://www.cnbc.com/quotes/US2Y",
    "prev": 4.864
   },
   {
    "symbol": "UST30Y",
    "last": "5.48%",
-   "change": "+2.1bp",
-   "asof": "2026-12-30 15:59",
+   "change": "+2bp",
+   "asof": "2026-12-30 16:13",
    "url": "https://www.cnbc.com/quotes/US30Y",
    "prev": 5.46
   },
@@ -76,9 +76,9 @@
   },
   {
    "symbol": "WTI",
-   "last": "$76.96",
-   "change": "−2.50%",
-   "asof": "2026-12-30 15:49",
+   "last": "$77.09",
+   "change": "−2.33%",
+   "asof": "2026-12-30 16:05",
    "url": "https://www.cnbc.com/quotes/%40CL.1",
    "prev": 78.93
   },
@@ -110,7 +110,7 @@
    "symbol": "SMH",
    "last": "$437.14",
    "change": "−1.55%",
-   "asof": "2026-12-30 16:00",
+   "asof": "2026-12-30 16:15",
    "url": "https://www.cnbc.com/quotes/SMH",
    "prev": 444.03
   }
