@@ -6,8 +6,8 @@ Standard library only. The page computes the 50- and 200-day EMAs itself from
 these closes, so the file holds closes only: about eight years of them, which
 gives the 200-day EMA a full year to settle before the seven years it shows.
 
-Sources, tried in order: Yahoo Finance chart endpoint (^GSPC), Stooq CSV (^SPX),
-FRED (SP500). New rows are merged into the existing file, so a short or failed
+Sources, tried in order: Nasdaq historical API (SPX), FRED (SP500), Yahoo Finance
+chart endpoint (^GSPC, often rate-limited from GitHub runners), Stooq CSV (^SPX). New rows are merged into the existing file, so a short or failed
 fetch never shortens the history. If every source fails, the file is left alone.
 """
 import csv
@@ -26,12 +26,14 @@ YEARS = 8
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
 
-def get(url, tries=3):
+def get(url, tries=3, timeout=30, headers=None):
     last = None
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
-            with urllib.request.urlopen(req, timeout=30) as r:
+            h = {"User-Agent": UA, "Accept": "*/*", "Accept-Language": "en-US,en;q=0.9"}
+            h.update(headers or {})
+            req = urllib.request.Request(url, headers=h)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read().decode("utf-8", "replace")
         except Exception as e:  # noqa: BLE001
             last = e
@@ -64,9 +66,33 @@ def yahoo(start):
     return None, None
 
 
+def nasdaq(start):
+    try:
+        today = date.today()
+        url = ("https://api.nasdaq.com/api/quote/SPX/historical?assetclass=index"
+               f"&fromdate={start.isoformat()}&limit=9999&todate={today.isoformat()}")
+        j = json.loads(get(url, timeout=45, headers={
+            "Accept": "application/json, text/plain, */*",
+            "Origin": "https://www.nasdaq.com", "Referer": "https://www.nasdaq.com/"}))
+        rows = ((j.get("data") or {}).get("tradesTable") or {}).get("rows") or []
+        out = {}
+        for r in rows:
+            m, d, y = r["date"].split("/")
+            c = float(str(r["close"]).replace(",", "").replace("$", ""))
+            out[f"{y}-{m}-{d}"] = round(c, 2)
+        if not out:
+            print(f"nasdaq: empty response {str(j)[:200]}", file=sys.stderr)
+        return (out, "Nasdaq.com historical data (SPX)") if out else (None, None)
+    except Exception as e:  # noqa: BLE001
+        print(f"nasdaq failed: {e}", file=sys.stderr)
+        return None, None
+
+
 def stooq(start):
     try:
         txt = get(f"https://stooq.com/q/d/l/?s=%5Espx&d1={start:%Y%m%d}&i=d")
+        if not txt.startswith("Date"):
+            print(f"stooq: unexpected response {txt[:120]!r}", file=sys.stderr)
         out = {}
         for row in csv.DictReader(io.StringIO(txt)):
             if row.get("Close"):
@@ -79,7 +105,8 @@ def stooq(start):
 
 def fred(start):
     try:
-        txt = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500&cosd={start.isoformat()}")
+        txt = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500&cosd={start.isoformat()}",
+                  tries=2, timeout=120)
         out = {}
         for row in csv.reader(io.StringIO(txt)):
             if len(row) == 2 and row[1] not in ("", ".", "SP500"):
@@ -110,7 +137,7 @@ def main():
                 old = {d: c for d, c in json.load(f)["closes"]}
         except Exception as e:  # noqa: BLE001
             print(f"existing file unreadable: {e}", file=sys.stderr)
-    for fn in (yahoo, stooq, fred):
+    for fn in (nasdaq, fred, yahoo, stooq):
         rows, src = fn(start)
         if valid(rows):
             break
