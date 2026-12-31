@@ -1,0 +1,44 @@
+name: SPX daily history
+
+# Refreshes spx_daily.json (about eight years of S&P 500 daily closes) for the
+# brief's Overview chart, which draws the closes with 50- and 200-day EMAs.
+# Runs after the US close on weekdays (two slots, since GitHub can start
+# scheduled runs late), and on demand.
+on:
+  schedule:
+    - cron: "30 21 * * 1-5"
+    - cron: "30 23 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: spx-history
+  cancel-in-progress: false
+
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Refresh spx_daily.json
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python3 -u scripts/fetch_spx_history.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- spx_daily.json && git ls-files --error-unmatch spx_daily.json >/dev/null 2>&1; then
+            echo "spx_daily.json unchanged"; exit 0
+          fi
+          git add spx_daily.json
+          git commit -m "SPX daily history $(TZ=America/New_York date '+%Y-%m-%d %H:%M') ET"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --quiet origin main && git push --quiet origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1
