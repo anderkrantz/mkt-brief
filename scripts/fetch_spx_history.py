@@ -6,11 +6,12 @@ Standard library only. The page computes the 50- and 200-day EMAs itself from
 these closes, so the file holds closes only: about eight years of them, which
 gives the 200-day EMA a full year to settle before the seven years it shows.
 
-Sources, tried in order: CNBC chart API (.SPX; the same host the ticker job reaches
-from GitHub runners), MarketWatch daily CSV (SPX, fetched a year at a time), Nasdaq
+Sources, tried in order: CNBC bars API (.SPX daily, a year per request; the same host
+the ticker job reaches from GitHub runners), CNBC range charts, Nasdaq
 historical API (SPX), FRED (SP500), Yahoo Finance chart endpoint (^GSPC, often
 rate-limited from GitHub runners), Stooq CSV (^SPX). Nasdaq, FRED, Yahoo and Stooq all
-failed from GitHub runners on Dec 31, 2026, so they are now last, with short timeouts. New rows are merged into the existing file, so a short or failed
+failed from GitHub runners on Dec 31, 2026, so they are now last, with short timeouts.
+(MarketWatch's CSV download, tried the same day, returned HTTP 401 and was removed.) New rows are merged into the existing file, so a short or failed
 fetch never shortens the history. If every source fails, the file is left alone.
 """
 import csv
@@ -57,6 +58,40 @@ def _ymd(v):
     return None
 
 
+def cnbc_bars(start):
+    """CNBC Harmony bars API with explicit dates, daily interval, one calendar year per request."""
+    out = {}
+    today = date.today()
+    for y in range(start.year, today.year + 1):
+        a, b = max(date(y, 1, 1), start), min(date(y, 12, 31), today)
+        n = 0
+        for adj in ("adjusted", "unadjusted"):
+            url = (f"https://ts-api.cnbc.com/harmony/app/bars/.SPX/1D/{a:%Y%m%d}000000/"
+                   f"{b:%Y%m%d}235959/{adj}/EST5EDT.json")
+            try:
+                txt = get(url, tries=2, timeout=30, headers={
+                    "Accept": "application/json, text/plain, */*",
+                    "Origin": "https://www.cnbc.com", "Referer": "https://www.cnbc.com/quotes/.SPX"})
+                bars = ((json.loads(txt).get("barData") or {}).get("priceBars")) or []
+                for bar in bars:
+                    d = _ymd(bar.get("tradeTimeinMills") or bar.get("tradeTime"))
+                    c = bar.get("close")
+                    if d and c not in (None, ""):
+                        out[d] = round(float(str(c).replace(",", "")), 2)
+                        n += 1
+                if n:
+                    break
+                print(f"cnbc bars {y} {adj}: 0 bars; response {txt[:300]!r}", file=sys.stderr)
+            except Exception as e:  # noqa: BLE001
+                print(f"cnbc bars {y} {adj} failed: {e}", file=sys.stderr)
+        print(f"cnbc bars {y}: {n} closes", file=sys.stderr)
+        time.sleep(0.5)
+    now = datetime.now(NY)
+    if now.date().isoformat() in out and now.hour < 17:
+        out.pop(now.date().isoformat())  # drop a live bar while the session is open
+    return (out, "CNBC (.SPX daily bars)") if out else (None, None)
+
+
 def cnbc(start):
     """CNBC Harmony chart API. Longest range first; keeps only daily-spaced bars."""
     best = {}
@@ -81,7 +116,7 @@ def cnbc(start):
                 if span / len(gaps) > 2.2:
                     print(f"cnbc {rng}: {len(gaps)} bars over {span} days, not daily; skipped", file=sys.stderr)
                     continue
-            print(f"cnbc {rng}: {len(out)} daily closes" + ("" if out else f"; response {txt[:160]!r}"), file=sys.stderr)
+            print(f"cnbc {rng}: {len(out)} daily closes" + ("" if out else f"; response {txt[:400]!r}"), file=sys.stderr)
             if len(out) > len(best):
                 best = out
             if len(best) >= 1500:
@@ -89,36 +124,6 @@ def cnbc(start):
         except Exception as e:  # noqa: BLE001
             print(f"cnbc {rng} failed: {e}", file=sys.stderr)
     return (best, "CNBC (.SPX daily)") if best else (None, None)
-
-
-def marketwatch(start):
-    """MarketWatch CSV download, one calendar year per request (it caps each request near a year)."""
-    out = {}
-    today = date.today()
-    y0 = start.year
-    for y in range(today.year, y0 - 1, -1):
-        a, b = date(y, 1, 1), min(date(y, 12, 31), today)
-        url = ("https://www.marketwatch.com/investing/index/spx/downloaddatapartial?"
-               f"startdate={a:%m/%d/%Y}%2000:00:00&enddate={b:%m/%d/%Y}%2023:59:59"
-               "&daterange=d30&frequency=p1d&csvdownload=true&downloadpartial=false&newdates=false")
-        try:
-            txt = get(url, tries=2, timeout=30, headers={"Accept": "text/csv,*/*", "Referer": "https://www.marketwatch.com/investing/index/spx/download-data"})
-            n = 0
-            for row in csv.DictReader(io.StringIO(txt.lstrip("\ufeff"))):
-                ds, c = row.get("Date"), row.get("Close")
-                if not ds or not c:
-                    continue
-                m, d, yy = ds.strip().split("/")
-                out[f"{yy}-{int(m):02d}-{int(d):02d}"] = round(float(c.replace(",", "")), 2)
-                n += 1
-            print(f"marketwatch {y}: {n} rows" + ("" if n else f"; response {txt[:160]!r}"), file=sys.stderr)
-            if not n:
-                break
-        except Exception as e:  # noqa: BLE001
-            print(f"marketwatch {y} failed: {e}", file=sys.stderr)
-            break
-        time.sleep(1)
-    return (out, "MarketWatch (SPX daily)") if out else (None, None)
 
 
 def yahoo(start):
@@ -218,7 +223,7 @@ def main():
                 old = {d: c for d, c in json.load(f)["closes"]}
         except Exception as e:  # noqa: BLE001
             print(f"existing file unreadable: {e}", file=sys.stderr)
-    for fn in (cnbc, marketwatch, nasdaq, fred, yahoo, stooq):
+    for fn in (cnbc_bars, cnbc, nasdaq, fred, yahoo, stooq):
         rows, src = fn(start)
         if valid(rows):
             break
