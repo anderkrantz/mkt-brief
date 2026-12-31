@@ -130,9 +130,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .rbtn button+button{border-left:0}.rbtn button[aria-pressed=true]{background:var(--amb);color:#000}
 .rbtn button:focus-visible{outline:2px solid var(--amb2);outline-offset:-2px}
 .lg{display:flex;gap:12px;font:400 10.5px var(--mono);color:var(--dim)}.lg i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:4px}
-#emaChart{min-height:280px}
-.emanote{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--dim);font:12px var(--mono)}
-@media(max-width:760px){.ph .lg{display:none}}
+@media(max-width:900px){.ph .lg{display:none}}
 
 /* news feed */
 .feed{list-style:none;margin:0;padding:0;font-size:12.5px}
@@ -231,8 +229,9 @@ footer a{color:var(--dim)}
   <div class="p c12"><div class="kpis" id="kpis"></div></div>
 
   <div class="p c7">
-    <div class="ph"><span class="fn">GP</span>SPX DAILY CLOSES DEC 15 → DEC 30 + DEC 31 15:15 ET<span class="r">last point intraday</span></div>
-    <div class="chart" id="spx"><svg aria-label="S&P 500 daily closes from 6,893.46 on Dec 15 to 7,331.44 on Dec 30, then 7,256.10 at 15:15 ET on Dec 31"></svg></div>
+    <div class="ph"><span class="fn">GP</span>SPX DAILY · 50/200D EMA<span class="lg"><span><i style="background:#e6e8ea"></i>Close</span><span><i style="background:#ffa630"></i>50D</span><span><i style="background:#4aa3ff"></i>200D</span><span><i style="background:#ff4d4d"></i>Intraday</span></span><span class="rbtn" role="group" aria-label="Chart range"><button data-r="6">6M</button><button data-r="12" aria-pressed="true">1Y</button><button data-r="36">3Y</button><button data-r="84">7Y</button></span></div>
+    <div class="chart" id="spx"><svg aria-label="S&amp;P 500 daily closes with 50-day and 200-day exponential moving averages, plus today’s intraday level"></svg></div>
+    <div class="pb src" id="emasrc">Loading S&amp;P 500 history…</div>
   </div>
 
   <div class="p c5">
@@ -240,11 +239,6 @@ footer a{color:var(--dim)}
     <ul class="feed" id="feed"></ul>
   </div>
 
-  <div class="p c12">
-    <div class="ph"><span class="fn">GP</span>SPX DAILY · 50- &amp; 200-DAY EMA<span class="lg"><span><i style="background:#e6e8ea"></i>Close</span><span><i style="background:#ffa630"></i>50D EMA</span><span><i style="background:#4aa3ff"></i>200D EMA</span></span><span class="rbtn" role="group" aria-label="Chart range"><button data-r="6">6M</button><button data-r="12" aria-pressed="true">1Y</button><button data-r="36">3Y</button><button data-r="84">7Y</button></span></div>
-    <div class="chart" id="emaChart"><svg aria-label="S&P 500 daily closes with 50-day and 200-day exponential moving averages"></svg><div class="emanote" id="emanote">Loading S&amp;P 500 history…</div></div>
-    <div class="pb src" id="emasrc">EMAs are computed in the page from daily closes in spx_daily.json, written after each close by the repo’s “SPX daily history” Action. Today’s intraday level (from the ticker) is shown as a separate marker and is not in the EMAs.</div>
-  </div>
 
   <div class="p c4">
     <div class="ph"><span class="fn">MON</span>MONITOR · THU 14:00–15:15 ET</div>
@@ -532,7 +526,7 @@ footer a{color:var(--dim)}
 
 </main>
 
-<footer>US Market Intelligence · Afternoon edition, Thu Dec 31, 2026 (final session of 2026), covering the Dec 30 close and news through ~15:15 ET Dec 31 (incl. the 08:30 jobless claims and the 14:00 bond close) · Quotes as of 14:30–15:15 ET (yields at the bond close) · Stocks close 16:00 ET; markets closed Jan 1 · Items marked carried are from earlier editions · Panel figures are from the sources on the Themes tab · The STREAM ticker is TradingView’s (index, oil and dollar prices are CFDs) · The OFFICIAL ticker loads delayed quotes (CNBC, with Yahoo Finance as fallback) refreshed by a scheduled job every ~15 min during US market hours; it can lag the market and is not for trading · The 50/200-day EMA chart is computed from S&amp;P 500 daily closes in spx_daily.json · CDX index levels are estimates · Keys 1–8 switch panels</footer>
+<footer>US Market Intelligence · Afternoon edition, Thu Dec 31, 2026 (final session of 2026), covering the Dec 30 close and news through ~15:15 ET Dec 31 (incl. the 08:30 jobless claims and the 14:00 bond close) · Quotes as of 14:30–15:15 ET (yields at the bond close) · Stocks close 16:00 ET; markets closed Jan 1 · Items marked carried are from earlier editions · Panel figures are from the sources on the Themes tab · The STREAM ticker is TradingView’s (index, oil and dollar prices are CFDs) · The OFFICIAL ticker loads delayed quotes (CNBC, with Yahoo Finance as fallback) refreshed by a scheduled job every ~15 min during US market hours; it can lag the market and is not for trading · The S&amp;P chart’s 50/200-day EMAs are computed from daily closes in spx_daily.json · CDX index levels are estimates · Keys 1–8 switch panels</footer>
 
 <script>
 {
@@ -679,7 +673,7 @@ $('schsect').innerHTML=[["Most favored", "Health Care ▲", "Strong expected ear
 $('schlog').innerHTML=[["DEC 23 · X", "<b>Kevin Gordon:</b> November core PCE at 3.4% is the highest since November 2023. <a href=\"https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-23-dow-sp-500-nasdaq-090642629.html\" target=\"_blank\" rel=\"noopener\">via Yahoo Finance</a>"], ["DEC 23 · X", "<b>Liz Ann Sonders:</b> mostly off X until the New Year, so expect fewer posts. <a href=\"https://x.com/LizAnnSonders/status/2135718928462868966\" target=\"_blank\" rel=\"noopener\">post</a>"], ["DEC 18 · PODCAST", "<b>Martin, Sonders, Gordon:</b> more gradual hikes ahead, a flat curve, and second-half 2027 earnings estimates that look high. <a href=\"https://www.schwabassetmanagement.com/story/2027-market-outlook-us-economy-equities\" target=\"_blank\" rel=\"noopener\">transcript</a>"], ["DEC 18 · TRADER", "<b>Nathan Peterson:</b> bullish for the week of Dec 21, citing a possible W-shaped bottom. The S&amp;P then rose 1.8%. Next test was the 200-day average. No Dec 24 edition. <a href=\"https://www.schwab.com/learn/story/weekly-traders-outlook\" target=\"_blank\" rel=\"noopener\">article</a>"], ["DEC 18 · X", "<b>Sonders:</b> final December consumer sentiment 56.4, up from 51.5; one-year inflation expectations unchanged at 3.5%. <a href=\"https://x.com/LizAnnSonders/status/2133949992331329624\" target=\"_blank\" rel=\"noopener\">post</a>"], ["DEC 17 · CNBC", "<b>Martin:</b> likes investment-grade bonds at short to intermediate maturities; starting yield is the best guide to returns. <a href=\"https://www.cnbc.com/2026/12/17/credit-market-outlook-2027.html\" target=\"_blank\" rel=\"noopener\">article</a>"], ["DEC 17 · X", "<b>Sonders:</b> homebuilder sales outlook and buyer traffic are stuck at cycle lows. <a href=\"https://x.com/LizAnnSonders/status/2133548242294145518\" target=\"_blank\" rel=\"noopener\">post</a>"], ["DEC 16 · MUNIS", "<b>Cooper Howard:</b> volatile 2027 ahead, but focus on income. <a href=\"https://www.schwab.com/learn/story/municipal-bond-outlook\" target=\"_blank\" rel=\"noopener\">outlook</a>"], ["DEC 9 · FOMC", "<b>Martin:</b> hike was expected; the signal of a more aggressive 2027 path was the news. <a href=\"https://www.schwab.com/learn/story/fomc-meeting\" target=\"_blank\" rel=\"noopener\">recap</a>"]].map(b=>`<li><span class="d">${b[0]}</span><span>${b[1]}</span></li>`).join('');
 
 /* ── Charts ── */
-const drawSpx=()=>{const box=$('spx'),svg=box.querySelector('svg'),W=box.clientWidth,H=box.clientHeight;if(!W)return;
+const drawSpxLegacy=()=>{const box=$('spx'),svg=box.querySelector('svg'),W=box.clientWidth,H=box.clientHeight;if(!W)return;
   const v=spxPts,n=v.length,pad={l:52,r:108,t:14,b:22},lo=6850,hi=7480;const last=v.at(-1);
   const x=i=>pad.l+i/(n-1)*(W-pad.l-pad.r),y=p=>pad.t+(hi-p)/(hi-lo)*(H-pad.t-pad.b);
   let s='';[6900,7000,7100,7200,7300,7400].forEach(g=>{s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(g)}" y2="${y(g)}" stroke="#1a2027"/><text x="${pad.l-6}" y="${y(g)+3}" text-anchor="end">${g.toLocaleString()}</text>`});
@@ -704,17 +698,16 @@ const drawCurve=()=>{const box=$('curve'),svg=box.querySelector('svg'),W=box.cli
 /* ── SPX history with 50/200-day EMAs (data: spx_daily.json from the "SPX daily history" Action) ── */
 let hist=null,emaMonths=12;
 const emaOf=(v,n)=>{const k=2/(n+1),o=[];let e=null;v.forEach((c,i)=>{if(i<n-1){o.push(null);return}if(e===null)e=v.slice(0,n).reduce((a,b)=>a+b,0)/n;else e=c*k+e*(1-k);o.push(e)});return o};
-const loadHist=async()=>{const note=$('emanote');
+const loadHist=async()=>{
   try{const r=await fetch('spx_daily.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);
     const j=await r.json();const rows=(Array.isArray(j.closes)?j.closes:[]).filter(x=>Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&isFinite(x[1])&&x[1]>500&&x[1]<50000).sort((a,b)=>a[0]<b[0]?-1:1);
     if(rows.length<260)throw new Error('short');
     const c=rows.map(x=>+x[1]);hist={d:rows.map(x=>x[0]),c,e50:emaOf(c,50),e200:emaOf(c,200)};
-    note.remove();
     const L=c.length-1,f=v=>v.toLocaleString('en-US',{maximumFractionDigits:0});
     $('emasrc').textContent=`Closes through ${hist.d[L]} (${j.source||'source not stated'}; file updated ${j.updated||'n/a'}). Last close ${c[L].toLocaleString('en-US',{minimumFractionDigits:2})} · 50D EMA ${f(hist.e50[L])} · 200D EMA ${f(hist.e200[L])}${hist.e50[L]<hist.e200[L]?' · 50D below 200D':' · 50D above 200D'}. EMAs computed in the page; today’s intraday level from the ticker is a separate marker, not in the EMAs.`;
-    drawEma()}
-  catch(e){hist=null;note.textContent='S&P 500 history not available yet: spx_daily.json is written by the repo’s “SPX daily history” Action after the close. The chart appears once that file exists.'}};
-const drawEma=()=>{const box=$('emaChart'),svg=box.querySelector('svg'),W=box.clientWidth,H=box.clientHeight;if(!W||!hist){svg.innerHTML='';return}
+    drawSpx()}
+  catch(e){hist=null;$('emasrc').textContent='S&P 500 history file (spx_daily.json) unavailable here, so this shows the edition’s recent closes without EMAs.';drawSpx()}};
+const drawEma=()=>{const box=$('spx'),svg=box.querySelector('svg'),W=box.clientWidth,H=box.clientHeight;if(!W||!hist)return;
   const N=hist.c.length,from=hist.d[N-1].replace(/^(\d{4})-(\d\d)/,(m,y,mo)=>{const t=+y*12+(+mo-1)-emaMonths;return Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0')});
   let i0=hist.d.findIndex(d=>d>=from);if(i0<0)i0=0;
   const sp=tape.find(t=>t[0]==='SPX'),live=sp&&sp[3].slice(0,10)>hist.d[N-1]?toNum(sp[1]):null;
@@ -733,11 +726,12 @@ const drawEma=()=>{const box=$('emaChart'),svg=box.querySelector('svg'),W=box.cl
   tags.sort((a,b)=>b[0]-a[0]);let prevY=-99;tags.forEach(t=>{let Y=y(t[0]);const dy=Y-prevY<17?prevY+17-Y:0;s+=tag(t[0],t[1],t[0].toLocaleString('en-US',{maximumFractionDigits:0}),dy);prevY=Y+dy});
   if(live){const X=x(n-1);s+=`<line x1="${x(n-2)}" y1="${y(hist.c[L])}" x2="${X}" y2="${y(live)}" stroke="#ff4d4d" stroke-dasharray="3 3"/><circle cx="${X}" cy="${y(live)}" r="3" fill="#ff4d4d"><title>Intraday ${sp[1]} at ${sp[3]} ET (ticker)</title></circle>`}
   svg.innerHTML=s};
-document.querySelectorAll('.rbtn button').forEach(b=>b.addEventListener('click',()=>{emaMonths=+b.dataset.r;document.querySelectorAll('.rbtn button').forEach(o=>o.setAttribute('aria-pressed',o===b));drawEma()}));
+document.querySelectorAll('.rbtn button').forEach(b=>b.addEventListener('click',()=>{emaMonths=+b.dataset.r;document.querySelectorAll('.rbtn button').forEach(o=>o.setAttribute('aria-pressed',o===b));drawSpx()}));
+const drawSpx=()=>hist?drawEma():drawSpxLegacy();
 loadHist();
 
-const drawAll=()=>{drawSpx();drawCurve();drawEma()};
-const ro=new ResizeObserver(drawAll);ro.observe($('spx'));ro.observe($('curve'));ro.observe($('emaChart'));
+const drawAll=()=>{drawSpx();drawCurve()};
+const ro=new ResizeObserver(drawAll);ro.observe($('spx'));ro.observe($('curve'));
 
 /* initial route */
 const start=location.hash.slice(1);show(tabs.some(t=>t[0]===start)?start:'ovr');
