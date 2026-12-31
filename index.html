@@ -124,6 +124,16 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .chart svg{position:absolute;inset:0;width:100%;height:100%}
 .chart text{font:10px var(--mono);fill:var(--dim)}
 
+/* EMA history chart */
+.rbtn{display:flex;gap:0;margin-left:auto}
+.rbtn button{height:20px;padding:0 8px;background:#000;border:1px solid var(--line2);color:var(--dim);font:600 10.5px var(--mono);cursor:pointer}
+.rbtn button+button{border-left:0}.rbtn button[aria-pressed=true]{background:var(--amb);color:#000}
+.rbtn button:focus-visible{outline:2px solid var(--amb2);outline-offset:-2px}
+.lg{display:flex;gap:12px;font:400 10.5px var(--mono);color:var(--dim)}.lg i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:4px}
+#emaChart{min-height:280px}
+.emanote{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--dim);font:12px var(--mono)}
+@media(max-width:760px){.ph .lg{display:none}}
+
 /* news feed */
 .feed{list-style:none;margin:0;padding:0;font-size:12.5px}
 .feed li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;padding:4px 8px;border-bottom:1px solid #151a20;cursor:default}
@@ -228,6 +238,12 @@ footer a{color:var(--dim)}
   <div class="p c5">
     <div class="ph"><span class="fn">TOP</span>NEWS FEED · DEC 30 CLOSE – DEC 31 ~12:05 ET<span class="r">ET</span></div>
     <ul class="feed" id="feed"></ul>
+  </div>
+
+  <div class="p c12">
+    <div class="ph"><span class="fn">GP</span>SPX DAILY · 50- &amp; 200-DAY EMA<span class="lg"><span><i style="background:#e6e8ea"></i>Close</span><span><i style="background:#ffa630"></i>50D EMA</span><span><i style="background:#4aa3ff"></i>200D EMA</span></span><span class="rbtn" role="group" aria-label="Chart range"><button data-r="6">6M</button><button data-r="12" aria-pressed="true">1Y</button><button data-r="36">3Y</button><button data-r="84">7Y</button></span></div>
+    <div class="chart" id="emaChart"><svg aria-label="S&P 500 daily closes with 50-day and 200-day exponential moving averages"></svg><div class="emanote" id="emanote">Loading S&amp;P 500 history…</div></div>
+    <div class="pb src" id="emasrc">EMAs are computed in the page from daily closes in spx_daily.json, written after each close by the repo’s “SPX daily history” Action. Today’s intraday level (from the ticker) is shown as a separate marker and is not in the EMAs.</div>
   </div>
 
   <div class="p c4">
@@ -516,7 +532,7 @@ footer a{color:var(--dim)}
 
 </main>
 
-<footer>US Market Intelligence · Midday edition, Thu Dec 31, 2026 (final session of 2026), covering the Dec 30 close and news through ~12:05 ET Dec 31 (incl. the 08:30 jobless claims) · Quotes as of 11:45–12:00 ET · Bond market closes 14:00 ET; markets closed Jan 1 · Items marked carried are from earlier editions · Panel figures are from the sources on the Themes tab · The STREAM ticker is TradingView’s (index, oil and dollar prices are CFDs) · The OFFICIAL ticker loads delayed quotes (CNBC, with Yahoo Finance as fallback) refreshed by a scheduled job every ~15 min during US market hours; it can lag the market and is not for trading · CDX index levels are estimates · Keys 1–8 switch panels</footer>
+<footer>US Market Intelligence · Midday edition, Thu Dec 31, 2026 (final session of 2026), covering the Dec 30 close and news through ~12:05 ET Dec 31 (incl. the 08:30 jobless claims) · Quotes as of 11:45–12:00 ET · Bond market closes 14:00 ET; markets closed Jan 1 · Items marked carried are from earlier editions · Panel figures are from the sources on the Themes tab · The STREAM ticker is TradingView’s (index, oil and dollar prices are CFDs) · The OFFICIAL ticker loads delayed quotes (CNBC, with Yahoo Finance as fallback) refreshed by a scheduled job every ~15 min during US market hours; it can lag the market and is not for trading · The 50/200-day EMA chart is computed from S&amp;P 500 daily closes in spx_daily.json · CDX index levels are estimates · Keys 1–8 switch panels</footer>
 
 <script>
 {
@@ -685,8 +701,43 @@ const drawCurve=()=>{const box=$('curve'),svg=box.querySelector('svg'),W=box.cli
   s+=line(a,'#5b6570',1)+line(b,'#ffa630');
   s+=`<text x="${x(2)-6}" y="${y(5.56)-8}" text-anchor="end" style="fill:#ffa630">Dec 31 · 12:00 ET</text><text x="${x(2)-6}" y="${y(5.31)+14}" text-anchor="end">Dec 9 · FOMC day</text>`;
   svg.innerHTML=s};
-const drawAll=()=>{drawSpx();drawCurve()};
-const ro=new ResizeObserver(drawAll);ro.observe($('spx'));ro.observe($('curve'));
+/* ── SPX history with 50/200-day EMAs (data: spx_daily.json from the "SPX daily history" Action) ── */
+let hist=null,emaMonths=12;
+const emaOf=(v,n)=>{const k=2/(n+1),o=[];let e=null;v.forEach((c,i)=>{if(i<n-1){o.push(null);return}if(e===null)e=v.slice(0,n).reduce((a,b)=>a+b,0)/n;else e=c*k+e*(1-k);o.push(e)});return o};
+const loadHist=async()=>{const note=$('emanote');
+  try{const r=await fetch('spx_daily.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);
+    const j=await r.json();const rows=(Array.isArray(j.closes)?j.closes:[]).filter(x=>Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&isFinite(x[1])&&x[1]>500&&x[1]<50000).sort((a,b)=>a[0]<b[0]?-1:1);
+    if(rows.length<260)throw new Error('short');
+    const c=rows.map(x=>+x[1]);hist={d:rows.map(x=>x[0]),c,e50:emaOf(c,50),e200:emaOf(c,200)};
+    note.remove();
+    const L=c.length-1,f=v=>v.toLocaleString('en-US',{maximumFractionDigits:0});
+    $('emasrc').textContent=`Closes through ${hist.d[L]} (${j.source||'source not stated'}; file updated ${j.updated||'n/a'}). Last close ${c[L].toLocaleString('en-US',{minimumFractionDigits:2})} · 50D EMA ${f(hist.e50[L])} · 200D EMA ${f(hist.e200[L])}${hist.e50[L]<hist.e200[L]?' · 50D below 200D':' · 50D above 200D'}. EMAs computed in the page; today’s intraday level from the ticker is a separate marker, not in the EMAs.`;
+    drawEma()}
+  catch(e){hist=null;note.textContent='S&P 500 history not available yet: spx_daily.json is written by the repo’s “SPX daily history” Action after the close. The chart appears once that file exists.'}};
+const drawEma=()=>{const box=$('emaChart'),svg=box.querySelector('svg'),W=box.clientWidth,H=box.clientHeight;if(!W||!hist){svg.innerHTML='';return}
+  const N=hist.c.length,from=hist.d[N-1].replace(/^(\d{4})-(\d\d)/,(m,y,mo)=>{const t=+y*12+(+mo-1)-emaMonths;return Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0')});
+  let i0=hist.d.findIndex(d=>d>=from);if(i0<0)i0=0;
+  const sp=tape.find(t=>t[0]==='SPX'),live=sp&&sp[3].slice(0,10)>hist.d[N-1]?toNum(sp[1]):null;
+  const idx=[];for(let i=i0;i<N;i++)idx.push(i);const n=idx.length+(live?1:0);
+  const vals=[];idx.forEach(i=>{vals.push(hist.c[i]);if(hist.e50[i])vals.push(hist.e50[i]);if(hist.e200[i])vals.push(hist.e200[i])});if(live)vals.push(live);
+  let lo=Math.min(...vals),hi=Math.max(...vals);const padv=(hi-lo)*.06;lo-=padv;hi+=padv;
+  const pad={l:56,r:70,t:12,b:22},x=k=>pad.l+k/(Math.max(n-1,1))*(W-pad.l-pad.r),y=v=>pad.t+(hi-v)/(hi-lo)*(H-pad.t-pad.b);
+  const step=[50,100,200,250,500,1000,2000].find(s=>(hi-lo)/s<=7)||2000;let s='';
+  for(let g=Math.ceil(lo/step)*step;g<=hi;g+=step)s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(g)}" y2="${y(g)}" stroke="#1a2027"/><text x="${pad.l-6}" y="${y(g)+3}" text-anchor="end">${g.toLocaleString()}</text>`;
+  const mons=emaMonths<=12?1:emaMonths<=36?6:12;let last='';const labW=emaMonths<=12?34:40;let lastX=-99;
+  idx.forEach((i,k)=>{const d=hist.d[i],ym=d.slice(0,7),m=+d.slice(5,7);if(ym!==last&&(m-1)%mons===0&&k>0){const X=x(k);if(X-lastX>labW){s+=`<line x1="${X}" x2="${X}" y1="${pad.t}" y2="${H-pad.b}" stroke="#12171c"/><text x="${X}" y="${H-6}" text-anchor="middle">${mons>=12||m===1?d.slice(0,4):['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]}</text>`;lastX=X}}last=ym});
+  const pl=(arr,col,w)=>{const pts=[];idx.forEach((i,k)=>{if(arr[i])pts.push(x(k).toFixed(1)+','+y(arr[i]).toFixed(1))});return pts.length?`<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"/>`:''};
+  s+=pl(hist.c,'#e6e8ea',1.2)+pl(hist.e200,'#4aa3ff',1.6)+pl(hist.e50,'#ffa630',1.6);
+  const L=N-1,tag=(v,col,txt,dy=0)=>`<rect x="${W-pad.r+2}" y="${y(v)-8+dy}" width="64" height="16" fill="${col}"/><text x="${W-pad.r+34}" y="${y(v)+4+dy}" text-anchor="middle" style="fill:#000;font-weight:700">${txt}</text>`;
+  const tags=[[hist.c[L],'#e6e8ea'],[hist.e50[L],'#ffa630'],[hist.e200[L],'#4aa3ff']];if(live)tags.unshift([live,'#ff4d4d']);
+  tags.sort((a,b)=>b[0]-a[0]);let prevY=-99;tags.forEach(t=>{let Y=y(t[0]);const dy=Y-prevY<17?prevY+17-Y:0;s+=tag(t[0],t[1],t[0].toLocaleString('en-US',{maximumFractionDigits:0}),dy);prevY=Y+dy});
+  if(live){const X=x(n-1);s+=`<line x1="${x(n-2)}" y1="${y(hist.c[L])}" x2="${X}" y2="${y(live)}" stroke="#ff4d4d" stroke-dasharray="3 3"/><circle cx="${X}" cy="${y(live)}" r="3" fill="#ff4d4d"><title>Intraday ${sp[1]} at ${sp[3]} ET (ticker)</title></circle>`}
+  svg.innerHTML=s};
+document.querySelectorAll('.rbtn button').forEach(b=>b.addEventListener('click',()=>{emaMonths=+b.dataset.r;document.querySelectorAll('.rbtn button').forEach(o=>o.setAttribute('aria-pressed',o===b));drawEma()}));
+loadHist();
+
+const drawAll=()=>{drawSpx();drawCurve();drawEma()};
+const ro=new ResizeObserver(drawAll);ro.observe($('spx'));ro.observe($('curve'));ro.observe($('emaChart'));
 
 /* initial route */
 const start=location.hash.slice(1);show(tabs.some(t=>t[0]===start)?start:'ovr');
